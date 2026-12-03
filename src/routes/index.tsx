@@ -292,16 +292,6 @@ function Landing() {
               Provide your product knowledge and what's new. leaveesy asks relevant questions based on this information.
             </p>
           </div>
-
-          <div className="mt-12 md:mt-16">
-            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
-              <img
-                src="/screenshots/product-knowledge.png"
-                alt="Product Knowledge Interface"
-                className="w-full h-auto"
-              />
-            </div>
-          </div>
         </div>
       </section>
 
@@ -318,34 +308,10 @@ function Landing() {
               Visual breakdown of churn causes with trend analysis to identify patterns.
             </p>
           </div>
-
-          <div className="mt-12 md:mt-16 space-y-8">
-            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
-              <img
-                src="/screenshots/dashboard-overview.png"
-                alt="Dashboard Overview"
-                className="w-full h-auto"
-              />
-            </div>
-            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
-              <img
-                src="/screenshots/dashboard-cancellations.png"
-                alt="Dashboard Cancellations"
-                className="w-full h-auto"
-              />
-            </div>
-            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
-              <img
-                src="/screenshots/dashboard-recommendations.png"
-                alt="Dashboard Recommendations"
-                className="w-full h-auto"
-              />
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* Customize Your Flow - Screenshot */}
+      {/* Customize Your Flow */}
       <section className="border-t border-border bg-background">
         <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
           <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
@@ -355,16 +321,6 @@ function Landing() {
             <p className="mt-4 text-base md:text-lg text-muted-foreground">
               Professional pre-form templates that match your brand. Customize everything in the workspace.
             </p>
-          </div>
-
-          <div className="mt-12 md:mt-16">
-            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
-              <img
-                src="/screenshots/product-knowledge.png"
-                alt="Workspace Customization"
-                className="w-full h-auto"
-              />
-            </div>
           </div>
         </div>
       </section>
@@ -379,16 +335,6 @@ function Landing() {
             <p className="mt-4 text-base md:text-lg text-muted-foreground">
               AI analyzes conversations to identify specific problems like missing features, pricing issues, UI/UX problems, and more.
             </p>
-          </div>
-
-          <div className="mt-12 md:mt-16">
-            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
-              <img
-                src="/screenshots/cancellations-list.png"
-                alt="Cancellations List"
-                className="w-full h-auto"
-              />
-            </div>
           </div>
         </div>
       </section>
