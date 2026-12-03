@@ -28,17 +28,6 @@ function Landing() {
   const [isPlaying, setIsPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  // Workspace preview state
-  const [companyName, setCompanyName] = useState("Your Company");
-  const [brandColor, setBrandColor] = useState("#2563eb");
-  const [preFormStyle, setPreFormStyle] = useState("professional");
-  const [preFormTitle, setPreFormTitle] = useState("We're sorry to see you go");
-  const [preFormDescription, setPreFormDescription] = useState("Help us improve by sharing your feedback");
-  const [backgroundStyle, setBackgroundStyle] = useState("gradient");
-  const [buttonColor, setButtonColor] = useState("#2563eb");
-  const [buttonTextColor, setButtonTextColor] = useState("#ffffff");
-  const [textColor, setTextColor] = useState("#000000");
-
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -356,243 +345,25 @@ function Landing() {
         </div>
       </section>
 
-      {/* Customize Your Flow - Interactive Workspace Preview */}
+      {/* Customize Your Flow - Screenshot */}
       <section className="border-t border-border bg-background">
-        <div className="mx-auto max-w-7xl px-4 md:px-6 py-16 md:py-24">
+        <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
           <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
             <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
               Customize your flow
             </h2>
             <p className="mt-4 text-base md:text-lg text-muted-foreground">
-              Try the workspace settings and see how your pre-form will look in real-time.
+              Professional pre-form templates that match your brand. Customize everything in the workspace.
             </p>
           </div>
 
-          <div className="mt-12 md:mt-16 grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Settings Panel */}
-            <div className="space-y-6">
-              {/* Brand Settings */}
-              <div className="border border-border rounded-xl p-6 bg-card">
-                <h3 className="text-lg font-semibold mb-4">Brand</h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Company Name</label>
-                    <input
-                      type="text"
-                      value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)}
-                      className="w-full h-11 px-3 rounded-md border border-border bg-background"
-                      placeholder="Your Company"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Brand Color</label>
-                    <div className="flex gap-2">
-                      <input
-                        type="color"
-                        value={brandColor}
-                        onChange={(e) => setBrandColor(e.target.value)}
-                        className="h-11 w-20 rounded-md border border-border cursor-pointer"
-                      />
-                      <input
-                        type="text"
-                        value={brandColor}
-                        onChange={(e) => setBrandColor(e.target.value)}
-                        className="flex-1 h-11 px-3 rounded-md border border-border bg-background"
-                        placeholder="#2563eb"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Form Style */}
-              <div className="border border-border rounded-xl p-6 bg-card">
-                <h3 className="text-lg font-semibold mb-4">Form Style</h3>
-                <div className="grid grid-cols-3 gap-2">
-                  {['professional', 'casual', 'minimal'].map((style) => (
-                    <button
-                      key={style}
-                      onClick={() => setPreFormStyle(style)}
-                      className={`h-11 rounded-md border transition-colors ${
-                        preFormStyle === style
-                          ? 'border-foreground bg-foreground text-background'
-                          : 'border-border bg-background hover:bg-muted'
-                      }`}
-                    >
-                      {style.charAt(0).toUpperCase() + style.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Content */}
-              <div className="border border-border rounded-xl p-6 bg-card">
-                <h3 className="text-lg font-semibold mb-4">Content</h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Title</label>
-                    <input
-                      type="text"
-                      value={preFormTitle}
-                      onChange={(e) => setPreFormTitle(e.target.value)}
-                      className="w-full h-11 px-3 rounded-md border border-border bg-background"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Description</label>
-                    <textarea
-                      value={preFormDescription}
-                      onChange={(e) => setPreFormDescription(e.target.value)}
-                      className="w-full h-24 px-3 py-2 rounded-md border border-border bg-background resize-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Background */}
-              <div className="border border-border rounded-xl p-6 bg-card">
-                <h3 className="text-lg font-semibold mb-4">Background</h3>
-                <div className="grid grid-cols-5 gap-2">
-                  {['gradient', 'mesh', 'aurora', 'dots', 'layers'].map((bg) => (
-                    <button
-                      key={bg}
-                      onClick={() => setBackgroundStyle(bg)}
-                      className={`h-11 rounded-md border-2 transition-colors ${
-                        backgroundStyle === bg
-                          ? 'border-blue-600 bg-blue-50'
-                          : 'border-border bg-background hover:bg-muted'
-                      }`}
-                    >
-                      {bg.charAt(0).toUpperCase() + bg.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Colors */}
-              <div className="border border-border rounded-xl p-6 bg-card">
-                <h3 className="text-lg font-semibold mb-4">Colors</h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Button Color</label>
-                    <div className="flex gap-2">
-                      <input
-                        type="color"
-                        value={buttonColor}
-                        onChange={(e) => setButtonColor(e.target.value)}
-                        className="h-11 w-20 rounded-md border border-border cursor-pointer"
-                      />
-                      <input
-                        type="text"
-                        value={buttonColor}
-                        onChange={(e) => setButtonColor(e.target.value)}
-                        className="flex-1 h-11 px-3 rounded-md border border-border bg-background"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Button Text Color</label>
-                    <div className="flex gap-2">
-                      <input
-                        type="color"
-                        value={buttonTextColor}
-                        onChange={(e) => setButtonTextColor(e.target.value)}
-                        className="h-11 w-20 rounded-md border border-border cursor-pointer"
-                      />
-                      <input
-                        type="text"
-                        value={buttonTextColor}
-                        onChange={(e) => setButtonTextColor(e.target.value)}
-                        className="flex-1 h-11 px-3 rounded-md border border-border bg-background"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Text Color</label>
-                    <div className="flex gap-2">
-                      <input
-                        type="color"
-                        value={textColor}
-                        onChange={(e) => setTextColor(e.target.value)}
-                        className="h-11 w-20 rounded-md border border-border cursor-pointer"
-                      />
-                      <input
-                        type="text"
-                        value={textColor}
-                        onChange={(e) => setTextColor(e.target.value)}
-                        className="flex-1 h-11 px-3 rounded-md border border-border bg-background"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Preview Panel */}
-            <div className="bg-gray-900 rounded-2xl p-8 flex items-center justify-center min-h-[600px]">
-              <div
-                className="w-full max-w-md rounded-2xl p-8 shadow-2xl"
-                style={{
-                  background: backgroundStyle === 'gradient'
-                    ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
-                    : backgroundStyle === 'mesh'
-                    ? 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
-                    : backgroundStyle === 'aurora'
-                    ? 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
-                    : backgroundStyle === 'dots'
-                    ? '#1a1a2e'
-                    : '#2d3436',
-                }}
-              >
-                <div className="text-center mb-6">
-                  <div
-                    className="w-16 h-16 mx-auto mb-4 rounded-lg flex items-center justify-center"
-                    style={{ backgroundColor: brandColor }}
-                  >
-                    <span className="text-white text-2xl font-bold">{companyName.charAt(0)}</span>
-                  </div>
-                  <h2
-                    className="text-2xl font-bold mb-2"
-                    style={{ color: textColor }}
-                  >
-                    {preFormTitle}
-                  </h2>
-                  <p className="text-sm" style={{ color: textColor }}>
-                    {preFormDescription}
-                  </p>
-                </div>
-
-                <div className="space-y-4">
-                  <input
-                    type="text"
-                    placeholder="Your name"
-                    className="w-full h-11 px-4 rounded-lg border border-gray-300 bg-white/90 backdrop-blur"
-                    disabled
-                  />
-                  <input
-                    type="email"
-                    placeholder="Your email"
-                    className="w-full h-11 px-4 rounded-lg border border-gray-300 bg-white/90 backdrop-blur"
-                    disabled
-                  />
-                  <button
-                    className="w-full h-11 rounded-lg font-semibold transition-transform hover:scale-105"
-                    style={{
-                      backgroundColor: buttonColor,
-                      color: buttonTextColor,
-                    }}
-                  >
-                    Start Conversation
-                  </button>
-                </div>
-
-                <div className="mt-6 text-center">
-                  <p className="text-xs" style={{ color: textColor, opacity: 0.7 }}>
-                    Powered by leaveesy
-                  </p>
-                </div>
-              </div>
+          <div className="mt-12 md:mt-16">
+            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
+              <img
+                src="/screenshots/product-knowledge.png"
+                alt="Workspace Customization"
+                className="w-full h-auto"
+              />
             </div>
           </div>
         </div>
