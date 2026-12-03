@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
-import { ArrowRight, BarChart3, Target, Database, Bot, Shield, Zap, CheckCircle2, Settings, FileText, BarChart2, Users, Lock, Zap as Lightning, MessageSquare, Lightbulb, Code, Globe, BookOpen, Sparkles, Heart, DollarSign, LayoutDashboard, TrendingUp, LineChart, Menu, X, Check, CreditCard, Play, Webhook, Mail } from "lucide-react";
+import { ArrowRight, BarChart3, Target, Database, Bot, Shield, Zap, CheckCircle2, Settings, FileText, BarChart2, Users, Lock, Zap as Lightning, MessageSquare, Lightbulb, Code, Globe, BookOpen, Sparkles, Heart, DollarSign, LayoutDashboard, TrendingUp, LineChart, Menu, X, Check, CreditCard, Play, Webhook } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell } from "recharts";
 
@@ -258,28 +258,28 @@ function Landing() {
             </div>
           </div>
 
-          {/* Email pack animation */}
-          <div id="demo-section" className="mx-auto mt-16 max-w-4xl animate-slide-up stagger-3">
-            <div className="relative w-full aspect-video rounded-2xl border border-border bg-gradient-to-br from-blue-50 to-white shadow-2xl overflow-hidden">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="flex gap-4">
-                  {/* Email pack 1 */}
-                  <div className="w-16 h-12 bg-white rounded-lg shadow-lg border border-gray-200 flex items-center justify-center animate-bounce" style={{ animationDelay: '0s' }}>
-                    <Mail className="h-6 w-6 text-blue-600" />
-                  </div>
-                  {/* Email pack 2 */}
-                  <div className="w-16 h-12 bg-white rounded-lg shadow-lg border border-gray-200 flex items-center justify-center animate-bounce" style={{ animationDelay: '0.2s' }}>
-                    <Mail className="h-6 w-6 text-blue-600" />
-                  </div>
-                  {/* Email pack 3 */}
-                  <div className="w-16 h-12 bg-white rounded-lg shadow-lg border border-gray-200 flex items-center justify-center animate-bounce" style={{ animationDelay: '0.4s' }}>
-                    <Mail className="h-6 w-6 text-blue-600" />
-                  </div>
+          {/* Video demo */}
+          <div id="demo-section" className="mx-auto mt-16 max-w-3xl animate-slide-up stagger-3">
+            <div className="relative w-full aspect-video rounded-2xl border border-border bg-gradient-to-br from-gray-900 to-gray-800 shadow-2xl overflow-hidden group cursor-pointer hover:shadow-3xl transition-all duration-300">
+              {!isPlaying && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                  <button 
+                    onClick={handlePlayClick}
+                    className="h-20 w-20 rounded-full bg-blue-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300"
+                  >
+                    <Play className="h-10 w-10 text-white fill-current ml-1" />
+                  </button>
                 </div>
-                <div className="absolute bottom-8 text-center">
-                  <p className="text-sm text-gray-600 font-medium">No surveys. Just smart conversations.</p>
-                </div>
-              </div>
+              )}
+              <video
+                ref={videoRef}
+                src="/leaveesy-demo.mp4"
+                controls
+                className="w-full h-full"
+                poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'%3E%3Crect fill='%231a1a2e' width='1920' height='1080'/%3E%3C/svg%3E"
+              >
+                Your browser does not support the video tag.
+              </video>
             </div>
           </div>
         </div>
