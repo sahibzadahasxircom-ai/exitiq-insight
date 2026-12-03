@@ -235,10 +235,10 @@ function Landing() {
               AI-powered churn intelligence for modern SaaS
             </div>
             <h1 className="mx-auto max-w-4xl text-balance text-3xl md:text-4xl lg:text-[72px] font-semibold tracking-tight md:leading-[1.1] animate-slide-up">
-              Understand why users leave
+              Understand why users leave. <span className="text-muted-foreground">Know what to fix.</span>
             </h1>
             <p className="mx-auto mt-4 md:mt-6 max-w-2xl text-balance text-base md:text-lg md:text-xl text-muted-foreground leading-relaxed animate-slide-up">
-              Know what to fix. AI-powered exit interviews that automatically uncover churn reasons, competitor insights, revenue risks, and product opportunities.
+              Forget post-churn emails and boring checkboxes. Embed AI exit interviews directly into your cancel flow to uncover why users leave, who they're switching to, and how to win them back.
             </p>
             <p className="mx-auto mt-4 md:mt-6 max-w-2xl text-balance text-base md:text-lg md:text-xl text-muted-foreground leading-relaxed animate-slide-up">
               AI-powered exit interviews that automatically uncover churn reasons, competitor insights, revenue risks, and product opportunities.
