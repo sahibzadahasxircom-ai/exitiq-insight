@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
-import { ArrowRight, BarChart3, Target, Database, Bot, Shield, Zap, CheckCircle2, Settings, FileText, BarChart2, Users, Lock, Zap as Lightning, MessageSquare, Lightbulb, Code, Globe, BookOpen, Sparkles, Heart, DollarSign, LayoutDashboard, TrendingUp, LineChart, Menu, X, Check, CreditCard, Play, Webhook } from "lucide-react";
+import { ArrowRight, BarChart3, Target, Database, Bot, Shield, Zap, CheckCircle2, Settings, FileText, BarChart2, Users, Lock, Zap as Lightning, MessageSquare, Lightbulb, Code, Globe, BookOpen, Sparkles, Heart, DollarSign, LayoutDashboard, TrendingUp, LineChart, Menu, X, Check, CreditCard, Play, Webhook, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell } from "recharts";
 
@@ -238,7 +238,7 @@ function Landing() {
               Understand why users leave. <span className="text-muted-foreground">Know what to fix.</span>
             </h1>
             <p className="mx-auto mt-4 md:mt-6 max-w-2xl text-balance text-base md:text-lg md:text-xl text-muted-foreground leading-relaxed animate-slide-up">
-              Forget post-churn emails and boring checkboxes. Embed AI exit interviews directly into your cancel flow to uncover why users leave, who they're switching to, and how to win them back.
+              Transform cancellations into customer intelligence. No surveys, no checkboxes. Just smart conversations that uncover why users leave.
             </p>
             <p className="mx-auto mt-4 md:mt-6 max-w-2xl text-balance text-base md:text-lg md:text-xl text-muted-foreground leading-relaxed animate-slide-up">
               AI-powered exit interviews that automatically uncover churn reasons, competitor insights, revenue risks, and product opportunities.
@@ -258,28 +258,28 @@ function Landing() {
             </div>
           </div>
 
-          {/* Video demo */}
-          <div id="demo-section" className="mx-auto mt-16 max-w-3xl animate-slide-up stagger-3">
-            <div className="relative w-full aspect-video rounded-2xl border border-border bg-gradient-to-br from-gray-900 to-gray-800 shadow-2xl overflow-hidden group cursor-pointer hover:shadow-3xl transition-all duration-300">
-              {!isPlaying && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                  <button 
-                    onClick={handlePlayClick}
-                    className="h-20 w-20 rounded-full bg-blue-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300"
-                  >
-                    <Play className="h-10 w-10 text-white fill-current ml-1" />
-                  </button>
+          {/* Email pack animation */}
+          <div id="demo-section" className="mx-auto mt-16 max-w-4xl animate-slide-up stagger-3">
+            <div className="relative w-full aspect-video rounded-2xl border border-border bg-gradient-to-br from-blue-50 to-white shadow-2xl overflow-hidden">
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="flex gap-4">
+                  {/* Email pack 1 */}
+                  <div className="w-16 h-12 bg-white rounded-lg shadow-lg border border-gray-200 flex items-center justify-center animate-bounce" style={{ animationDelay: '0s' }}>
+                    <Mail className="h-6 w-6 text-blue-600" />
+                  </div>
+                  {/* Email pack 2 */}
+                  <div className="w-16 h-12 bg-white rounded-lg shadow-lg border border-gray-200 flex items-center justify-center animate-bounce" style={{ animationDelay: '0.2s' }}>
+                    <Mail className="h-6 w-6 text-blue-600" />
+                  </div>
+                  {/* Email pack 3 */}
+                  <div className="w-16 h-12 bg-white rounded-lg shadow-lg border border-gray-200 flex items-center justify-center animate-bounce" style={{ animationDelay: '0.4s' }}>
+                    <Mail className="h-6 w-6 text-blue-600" />
+                  </div>
                 </div>
-              )}
-              <video
-                ref={videoRef}
-                src="/leaveesy-demo.mp4"
-                controls
-                className="w-full h-full"
-                poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'%3E%3Crect fill='%231a1a2e' width='1920' height='1080'/%3E%3C/svg%3E"
-              >
-                Your browser does not support the video tag.
-              </video>
+                <div className="absolute bottom-8 text-center">
+                  <p className="text-sm text-gray-600 font-medium">No surveys. Just smart conversations.</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -490,12 +490,12 @@ function Landing() {
         </div>
       </section>
 
-      {/* Customize Your Own - Real Pre-form Cards */}
+      {/* Customize Your Flow - Real Pre-form Cards */}
       <section className="border-t border-border bg-background">
         <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
           <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
             <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
-              Customize your own
+              Customize your flow
             </h2>
             <p className="mt-4 text-base md:text-lg text-muted-foreground">
               Professional pre-form templates that match your brand. Choose the perfect fit.
@@ -503,43 +503,58 @@ function Landing() {
           </div>
 
           <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Professional Style */}
-            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
-              <div className="mb-4 p-4 rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200">
-                <div className="text-center">
-                  <div className="h-2 w-16 mx-auto mb-2 bg-blue-600 rounded"></div>
-                  <div className="h-2 w-24 mx-auto mb-2 bg-gray-300 rounded"></div>
-                  <div className="h-2 w-20 mx-auto bg-gray-300 rounded"></div>
+            {/* Professional Style - Real Card */}
+            <div className="border border-border rounded-xl overflow-hidden bg-card hover:shadow-xl transition-all duration-300 group">
+              <div className="p-6 bg-gradient-to-br from-blue-50 to-white border-b border-blue-100">
+                <div className="mb-4">
+                  <div className="h-2 w-12 mx-auto mb-2 bg-blue-600 rounded"></div>
+                  <div className="h-2 w-20 mx-auto mb-1 bg-gray-300 rounded"></div>
+                </div>
+                <div className="space-y-2">
+                  <div className="h-2 w-full bg-gray-200 rounded"></div>
+                  <div className="h-2 w-3/4 bg-gray-200 rounded"></div>
                 </div>
               </div>
-              <h3 className="text-lg font-semibold mb-2">Professional</h3>
-              <p className="text-sm text-muted-foreground">Clean, corporate style with blue accents</p>
+              <div className="p-6">
+                <h3 className="text-lg font-semibold mb-2">Professional</h3>
+                <p className="text-sm text-muted-foreground">Clean, corporate style with blue accents</p>
+              </div>
             </div>
 
-            {/* Casual Style */}
-            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
-              <div className="mb-4 p-4 rounded-lg bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200">
-                <div className="text-center">
-                  <div className="h-2 w-16 mx-auto mb-2 bg-purple-600 rounded-full"></div>
-                  <div className="h-2 w-24 mx-auto mb-2 bg-gray-300 rounded-full"></div>
-                  <div className="h-2 w-20 mx-auto bg-gray-300 rounded-full"></div>
+            {/* Casual Style - Real Card */}
+            <div className="border border-border rounded-xl overflow-hidden bg-card hover:shadow-xl transition-all duration-300 group">
+              <div className="p-6 bg-gradient-to-br from-purple-50 to-white border-b border-purple-100">
+                <div className="mb-4">
+                  <div className="h-2 w-12 mx-auto mb-2 bg-purple-600 rounded-full"></div>
+                  <div className="h-2 w-20 mx-auto mb-1 bg-gray-300 rounded-full"></div>
+                </div>
+                <div className="space-y-2">
+                  <div className="h-2 w-full bg-gray-200 rounded-full"></div>
+                  <div className="h-2 w-3/4 bg-gray-200 rounded-full"></div>
                 </div>
               </div>
-              <h3 className="text-lg font-semibold mb-2">Casual</h3>
-              <p className="text-sm text-muted-foreground">Friendly, approachable with purple gradients</p>
+              <div className="p-6">
+                <h3 className="text-lg font-semibold mb-2">Casual</h3>
+                <p className="text-sm text-muted-foreground">Friendly, approachable with purple gradients</p>
+              </div>
             </div>
 
-            {/* Minimal Style */}
-            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
-              <div className="mb-4 p-4 rounded-lg bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200">
-                <div className="text-center">
+            {/* Minimal Style - Real Card */}
+            <div className="border border-border rounded-xl overflow-hidden bg-card hover:shadow-xl transition-all duration-300 group">
+              <div className="p-6 bg-gradient-to-br from-gray-50 to-white border-b border-gray-200">
+                <div className="mb-4">
                   <div className="h-2 w-20 mx-auto mb-2 bg-gray-800 rounded-sm"></div>
-                  <div className="h-2 w-16 mx-auto mb-2 bg-gray-400 rounded-sm"></div>
-                  <div className="h-2 w-12 mx-auto bg-gray-400 rounded-sm"></div>
+                  <div className="h-2 w-16 mx-auto mb-1 bg-gray-400 rounded-sm"></div>
+                </div>
+                <div className="space-y-2">
+                  <div className="h-2 w-full bg-gray-200 rounded-sm"></div>
+                  <div className="h-2 w-3/4 bg-gray-200 rounded-sm"></div>
                 </div>
               </div>
-              <h3 className="text-lg font-semibold mb-2">Minimal</h3>
-              <p className="text-sm text-muted-foreground">Simple, elegant with monochrome design</p>
+              <div className="p-6">
+                <h3 className="text-lg font-semibold mb-2">Minimal</h3>
+                <p className="text-sm text-muted-foreground">Simple, elegant with monochrome design</p>
+              </div>
             </div>
           </div>
         </div>
