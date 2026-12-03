@@ -297,37 +297,13 @@ function Landing() {
             </p>
           </div>
 
-          <div className="mt-12 md:mt-16 space-y-6">
-            <div className="group">
-              <div className="border border-border rounded-lg p-4 md:p-6 hover:border-border/80 transition-colors">
-                <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                    <Globe className="h-5 w-5 text-foreground" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-base md:text-lg font-semibold mb-1">Product Information</h3>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      Share your features, updates, and what's new in your product. leaveesy uses this to ask intelligent, relevant questions.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="group">
-              <div className="border border-border rounded-lg p-4 md:p-6 hover:border-border/80 transition-colors">
-                <div className="flex items-start gap-4">
-                  <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                    <FileText className="h-5 w-5 text-foreground" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-base md:text-lg font-semibold mb-1">Product Knowledge</h3>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      Document your product capabilities, features, and use cases. leaveesy understands context and tailors questions accordingly.
-                    </p>
-                  </div>
-                </div>
-              </div>
+          <div className="mt-12 md:mt-16">
+            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
+              <img
+                src="/screenshots/product-knowledge.png"
+                alt="Product Knowledge Interface"
+                className="w-full h-auto"
+              />
             </div>
           </div>
         </div>
@@ -347,144 +323,27 @@ function Landing() {
             </p>
           </div>
 
-          <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-            <div className="border border-border rounded-lg p-4 md:p-6">
-              <div className="flex items-center gap-3 mb-4 md:mb-6">
-                <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
-                  <TrendingUp className="h-5 w-5 text-foreground" />
-                </div>
-                <h3 className="text-base md:text-lg font-semibold">Churn Causes</h3>
-              </div>
-              <p className="text-sm text-muted-foreground mb-4 md:mb-6">
-                See exactly why customers cancel with visual breakdown by category, feature, and competitor.
-              </p>
-              <div className="space-y-4">
-                <div>
-                  <div className="flex items-center justify-between text-xs md:text-sm mb-2">
-                    <span className="text-foreground">Missing features</span>
-                    <span className="text-muted-foreground">42%</span>
-                  </div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full bg-foreground rounded-full" style={{ width: '42%' }} />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center justify-between text-xs md:text-sm mb-2">
-                    <span className="text-foreground">Pricing</span>
-                    <span className="text-muted-foreground">23%</span>
-                  </div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full bg-foreground rounded-full" style={{ width: '23%' }} />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center justify-between text-xs md:text-sm mb-2">
-                    <span className="text-foreground">Competitor</span>
-                    <span className="text-muted-foreground">18%</span>
-                  </div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full bg-foreground rounded-full" style={{ width: '18%' }} />
-                  </div>
-                </div>
-              </div>
+          <div className="mt-12 md:mt-16 space-y-8">
+            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
+              <img
+                src="/screenshots/dashboard-overview.png"
+                alt="Dashboard Overview"
+                className="w-full h-auto"
+              />
             </div>
-
-            <div className="border border-border rounded-lg p-4 md:p-6">
-              <div className="flex items-center gap-3 mb-4 md:mb-6">
-                <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
-                  <LineChart className="h-5 w-5 text-foreground" />
-                </div>
-                <h3 className="text-base md:text-lg font-semibold">Trend Analysis</h3>
-              </div>
-              <p className="text-sm text-muted-foreground mb-4 md:mb-6">
-                Track churn trends over time to identify patterns and measure the impact of your fixes.
-              </p>
-              <div className="rounded-md bg-muted border border-border p-3 md:p-4">
-                <div className="flex items-end gap-2 h-20 md:h-24">
-                  <div className="flex-1 bg-muted-foreground/40 rounded-t" style={{ height: '40%' }} />
-                  <div className="flex-1 bg-muted-foreground/40 rounded-t" style={{ height: '55%' }} />
-                  <div className="flex-1 bg-muted-foreground/40 rounded-t" style={{ height: '45%' }} />
-                  <div className="flex-1 bg-muted-foreground/40 rounded-t" style={{ height: '70%' }} />
-                  <div className="flex-1 bg-muted-foreground/40 rounded-t" style={{ height: '60%' }} />
-                  <div className="flex-1 bg-foreground rounded-t" style={{ height: '35%' }} />
-                </div>
-              </div>
+            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
+              <img
+                src="/screenshots/dashboard-cancellations.png"
+                alt="Dashboard Cancellations"
+                className="w-full h-auto"
+              />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Leaveesy AI Recommendations */}
-      <section className="border-t border-border bg-background">
-        <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
-          <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
-              leaveesy AI recommendations
-            </h2>
-            <p className="mt-4 text-base md:text-lg text-muted-foreground">
-              AI-generated actions to reduce churn and improve retention based on real customer feedback.
-            </p>
-          </div>
-
-          <div className="mt-12 md:mt-16 space-y-4">
-            <div className="border border-border rounded-lg p-4 md:p-6">
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-4 gap-2">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
-                    <Lightbulb className="h-5 w-5 text-foreground" />
-                  </div>
-                  <div>
-                    <h3 className="text-base md:text-lg font-semibold">Add cohort reporting</h3>
-                    <p className="text-xs md:text-sm text-muted-foreground">HIGH IMPACT</p>
-                  </div>
-                </div>
-                <div className="text-xs md:text-sm text-muted-foreground">
-                  Reduce churn by 23%
-                </div>
-              </div>
-              <p className="text-xs md:text-sm text-muted-foreground">
-                Customers need to analyze user behavior by segments. This feature was mentioned in 23% of cancellations.
-              </p>
-            </div>
-
-            <div className="border border-border rounded-lg p-4 md:p-6">
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-4 gap-2">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
-                    <Lightbulb className="h-5 w-5 text-foreground" />
-                  </div>
-                  <div>
-                    <h3 className="text-base md:text-lg font-semibold">Viewer-tier pricing</h3>
-                    <p className="text-xs md:text-sm text-muted-foreground">MEDIUM</p>
-                  </div>
-                </div>
-                <div className="text-xs md:text-sm text-muted-foreground">
-                  Save $12k/mo revenue
-                </div>
-              </div>
-              <p className="text-xs md:text-sm text-muted-foreground">
-                Introduce a lower-cost plan for read-only users. Could save $12k/mo in revenue.
-              </p>
-            </div>
-
-            <div className="border border-border rounded-lg p-4 md:p-6">
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-4 gap-2">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
-                    <Lightbulb className="h-5 w-5 text-foreground" />
-                  </div>
-                  <div>
-                    <h3 className="text-base md:text-lg font-semibold">Improve onboarding</h3>
-                    <p className="text-xs md:text-sm text-muted-foreground">QUICK WIN</p>
-                  </div>
-                </div>
-                <div className="text-xs md:text-sm text-muted-foreground">
-                  Reduce churn by 18%
-                </div>
-              </div>
-              <p className="text-xs md:text-sm text-muted-foreground">
-                Simplify the setup process. 18% of users cited complexity as their primary reason for leaving.
-              </p>
+            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
+              <img
+                src="/screenshots/dashboard-recommendations.png"
+                alt="Dashboard Recommendations"
+                className="w-full h-auto"
+              />
             </div>
           </div>
         </div>
@@ -572,127 +431,19 @@ function Landing() {
             </p>
           </div>
 
-          <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center">
-                  <Zap className="h-6 w-6 text-blue-600" />
-                </div>
-                <h3 className="text-lg font-semibold">AI Assistant Issues</h3>
-              </div>
-              <p className="text-sm text-muted-foreground mb-4">
-                Context loss, weak memory, capability gaps in AI features
-              </p>
-              <div className="text-xs text-blue-600 font-medium">42% of cancellations</div>
-            </div>
-
-            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-12 w-12 rounded-lg bg-purple-100 flex items-center justify-center">
-                  <LayoutDashboard className="h-6 w-6 text-purple-600" />
-                </div>
-                <h3 className="text-lg font-semibold">UI/UX Problems</h3>
-              </div>
-              <p className="text-sm text-muted-foreground mb-4">
-                Complex workflows, confusing navigation, design issues
-              </p>
-              <div className="text-xs text-purple-600 font-medium">33% of cancellations</div>
-            </div>
-
-            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-12 w-12 rounded-lg bg-green-100 flex items-center justify-center">
-                  <Target className="h-6 w-6 text-green-600" />
-                </div>
-                <h3 className="text-lg font-semibold">Missing Features</h3>
-              </div>
-              <p className="text-sm text-muted-foreground mb-4">
-                Functionality gaps, requested capabilities not available
-              </p>
-              <div className="text-xs text-green-600 font-medium">15% of cancellations</div>
-            </div>
-
-            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-12 w-12 rounded-lg bg-amber-100 flex items-center justify-center">
-                  <DollarSign className="h-6 w-6 text-amber-600" />
-                </div>
-                <h3 className="text-lg font-semibold">Pricing Concerns</h3>
-              </div>
-              <p className="text-sm text-muted-foreground mb-4">
-                Cost too high, need for more flexible plans
-              </p>
-              <div className="text-xs text-amber-600 font-medium">10% of cancellations</div>
+          <div className="mt-12 md:mt-16">
+            <div className="border border-border rounded-xl overflow-hidden shadow-2xl">
+              <img
+                src="/screenshots/cancellations-list.png"
+                alt="Cancellations List"
+                className="w-full h-auto"
+              />
             </div>
           </div>
         </div>
       </section>
 
 
-
-      {/* Dashboard Features */}
-      <section className="border-t border-border bg-background">
-        <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
-          <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
-              Dashboard: What to fix
-            </h2>
-            <p className="mt-4 text-base md:text-lg text-muted-foreground">
-              Detailed analytics showing exactly what problems to solve with specific recommendations.
-            </p>
-          </div>
-
-          <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center">
-                  <BarChart3 className="h-6 w-6 text-blue-600" />
-                </div>
-                <h3 className="text-lg font-semibold">Churn Analytics</h3>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Visual breakdown of cancellation reasons with percentages and affected users
-              </p>
-            </div>
-
-            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-12 w-12 rounded-lg bg-green-100 flex items-center justify-center">
-                  <LineChart className="h-6 w-6 text-green-600" />
-                </div>
-                <h3 className="text-lg font-semibold">Trend Analysis</h3>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Track churn trends over time to identify patterns and measure impact
-              </p>
-            </div>
-
-            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-12 w-12 rounded-lg bg-purple-100 flex items-center justify-center">
-                  <MessageSquare className="h-6 w-6 text-purple-600" />
-                </div>
-                <h3 className="text-lg font-semibold">Users Voice</h3>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Direct quotes and feedback from users explaining their reasons
-              </p>
-            </div>
-
-            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-12 w-12 rounded-lg bg-amber-100 flex items-center justify-center">
-                  <Lightbulb className="h-6 w-6 text-amber-600" />
-                </div>
-                <h3 className="text-lg font-semibold">AI Recommendations</h3>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Specific actionable fixes for each problem with expected impact
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Integrations */}
       <section className="border-t border-border bg-background">
