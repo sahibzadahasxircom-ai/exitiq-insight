@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
-import { ArrowRight, BarChart3, Target, Database, Bot, Shield, Zap, CheckCircle2, Settings, FileText, BarChart2, Users, Lock, Zap as Lightning, MessageSquare, Lightbulb, Code, Globe, BookOpen, Sparkles, Heart, DollarSign, LayoutDashboard, TrendingUp, LineChart, Menu, X, Check, CreditCard, Play, Webhook } from "lucide-react";
+import { ArrowRight, Sparkles, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell } from "recharts";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,6 +27,17 @@ function Landing() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Workspace preview state
+  const [companyName, setCompanyName] = useState("Your Company");
+  const [brandColor, setBrandColor] = useState("#2563eb");
+  const [preFormStyle, setPreFormStyle] = useState("professional");
+  const [preFormTitle, setPreFormTitle] = useState("We're sorry to see you go");
+  const [preFormDescription, setPreFormDescription] = useState("Help us improve by sharing your feedback");
+  const [backgroundStyle, setBackgroundStyle] = useState("gradient");
+  const [buttonColor, setButtonColor] = useState("#2563eb");
+  const [buttonTextColor, setButtonTextColor] = useState("#ffffff");
+  const [textColor, setTextColor] = useState("#000000");
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -240,9 +250,6 @@ function Landing() {
             <p className="mx-auto mt-4 md:mt-6 max-w-2xl text-balance text-base md:text-lg md:text-xl text-muted-foreground leading-relaxed animate-slide-up">
               Transform cancellations into customer intelligence. No surveys, no checkboxes. Just smart conversations that uncover why users leave.
             </p>
-            <p className="mx-auto mt-4 md:mt-6 max-w-2xl text-balance text-base md:text-lg md:text-xl text-muted-foreground leading-relaxed animate-slide-up">
-              AI-powered exit interviews that automatically uncover churn reasons, competitor insights, revenue risks, and product opportunities.
-            </p>
             <div className="mt-8 md:mt-10 flex flex-wrap items-center justify-center gap-3 md:gap-4 animate-slide-up stagger-2">
               <Link to="/auth">
                 <Button size="lg" className="gap-2 h-12 px-5 md:px-8 text-base hover-lift">
@@ -349,70 +356,242 @@ function Landing() {
         </div>
       </section>
 
-      {/* Customize Your Flow - Real Pre-form Cards */}
+      {/* Customize Your Flow - Interactive Workspace Preview */}
       <section className="border-t border-border bg-background">
-        <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 md:px-6 py-16 md:py-24">
           <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
             <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
               Customize your flow
             </h2>
             <p className="mt-4 text-base md:text-lg text-muted-foreground">
-              Professional pre-form templates that match your brand. Choose the perfect fit.
+              Try the workspace settings and see how your pre-form will look in real-time.
             </p>
           </div>
 
-          <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Professional Style - Real Card */}
-            <div className="border border-border rounded-xl overflow-hidden bg-card hover:shadow-xl transition-all duration-300 group">
-              <div className="p-6 bg-gradient-to-br from-blue-50 to-white border-b border-blue-100">
-                <div className="mb-4">
-                  <div className="h-2 w-12 mx-auto mb-2 bg-blue-600 rounded"></div>
-                  <div className="h-2 w-20 mx-auto mb-1 bg-gray-300 rounded"></div>
-                </div>
-                <div className="space-y-2">
-                  <div className="h-2 w-full bg-gray-200 rounded"></div>
-                  <div className="h-2 w-3/4 bg-gray-200 rounded"></div>
+          <div className="mt-12 md:mt-16 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Settings Panel */}
+            <div className="space-y-6">
+              {/* Brand Settings */}
+              <div className="border border-border rounded-xl p-6 bg-card">
+                <h3 className="text-lg font-semibold mb-4">Brand</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Company Name</label>
+                    <input
+                      type="text"
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      className="w-full h-11 px-3 rounded-md border border-border bg-background"
+                      placeholder="Your Company"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Brand Color</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="color"
+                        value={brandColor}
+                        onChange={(e) => setBrandColor(e.target.value)}
+                        className="h-11 w-20 rounded-md border border-border cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={brandColor}
+                        onChange={(e) => setBrandColor(e.target.value)}
+                        className="flex-1 h-11 px-3 rounded-md border border-border bg-background"
+                        placeholder="#2563eb"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className="p-6">
-                <h3 className="text-lg font-semibold mb-2">Professional</h3>
-                <p className="text-sm text-muted-foreground">Clean, corporate style with blue accents</p>
+
+              {/* Form Style */}
+              <div className="border border-border rounded-xl p-6 bg-card">
+                <h3 className="text-lg font-semibold mb-4">Form Style</h3>
+                <div className="grid grid-cols-3 gap-2">
+                  {['professional', 'casual', 'minimal'].map((style) => (
+                    <button
+                      key={style}
+                      onClick={() => setPreFormStyle(style)}
+                      className={`h-11 rounded-md border transition-colors ${
+                        preFormStyle === style
+                          ? 'border-foreground bg-foreground text-background'
+                          : 'border-border bg-background hover:bg-muted'
+                      }`}
+                    >
+                      {style.charAt(0).toUpperCase() + style.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="border border-border rounded-xl p-6 bg-card">
+                <h3 className="text-lg font-semibold mb-4">Content</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Title</label>
+                    <input
+                      type="text"
+                      value={preFormTitle}
+                      onChange={(e) => setPreFormTitle(e.target.value)}
+                      className="w-full h-11 px-3 rounded-md border border-border bg-background"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Description</label>
+                    <textarea
+                      value={preFormDescription}
+                      onChange={(e) => setPreFormDescription(e.target.value)}
+                      className="w-full h-24 px-3 py-2 rounded-md border border-border bg-background resize-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Background */}
+              <div className="border border-border rounded-xl p-6 bg-card">
+                <h3 className="text-lg font-semibold mb-4">Background</h3>
+                <div className="grid grid-cols-5 gap-2">
+                  {['gradient', 'mesh', 'aurora', 'dots', 'layers'].map((bg) => (
+                    <button
+                      key={bg}
+                      onClick={() => setBackgroundStyle(bg)}
+                      className={`h-11 rounded-md border-2 transition-colors ${
+                        backgroundStyle === bg
+                          ? 'border-blue-600 bg-blue-50'
+                          : 'border-border bg-background hover:bg-muted'
+                      }`}
+                    >
+                      {bg.charAt(0).toUpperCase() + bg.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Colors */}
+              <div className="border border-border rounded-xl p-6 bg-card">
+                <h3 className="text-lg font-semibold mb-4">Colors</h3>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Button Color</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="color"
+                        value={buttonColor}
+                        onChange={(e) => setButtonColor(e.target.value)}
+                        className="h-11 w-20 rounded-md border border-border cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={buttonColor}
+                        onChange={(e) => setButtonColor(e.target.value)}
+                        className="flex-1 h-11 px-3 rounded-md border border-border bg-background"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Button Text Color</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="color"
+                        value={buttonTextColor}
+                        onChange={(e) => setButtonTextColor(e.target.value)}
+                        className="h-11 w-20 rounded-md border border-border cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={buttonTextColor}
+                        onChange={(e) => setButtonTextColor(e.target.value)}
+                        className="flex-1 h-11 px-3 rounded-md border border-border bg-background"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Text Color</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="color"
+                        value={textColor}
+                        onChange={(e) => setTextColor(e.target.value)}
+                        className="h-11 w-20 rounded-md border border-border cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={textColor}
+                        onChange={(e) => setTextColor(e.target.value)}
+                        className="flex-1 h-11 px-3 rounded-md border border-border bg-background"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Casual Style - Real Card */}
-            <div className="border border-border rounded-xl overflow-hidden bg-card hover:shadow-xl transition-all duration-300 group">
-              <div className="p-6 bg-gradient-to-br from-purple-50 to-white border-b border-purple-100">
-                <div className="mb-4">
-                  <div className="h-2 w-12 mx-auto mb-2 bg-purple-600 rounded-full"></div>
-                  <div className="h-2 w-20 mx-auto mb-1 bg-gray-300 rounded-full"></div>
+            {/* Preview Panel */}
+            <div className="bg-gray-900 rounded-2xl p-8 flex items-center justify-center min-h-[600px]">
+              <div
+                className="w-full max-w-md rounded-2xl p-8 shadow-2xl"
+                style={{
+                  background: backgroundStyle === 'gradient'
+                    ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                    : backgroundStyle === 'mesh'
+                    ? 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
+                    : backgroundStyle === 'aurora'
+                    ? 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+                    : backgroundStyle === 'dots'
+                    ? '#1a1a2e'
+                    : '#2d3436',
+                }}
+              >
+                <div className="text-center mb-6">
+                  <div
+                    className="w-16 h-16 mx-auto mb-4 rounded-lg flex items-center justify-center"
+                    style={{ backgroundColor: brandColor }}
+                  >
+                    <span className="text-white text-2xl font-bold">{companyName.charAt(0)}</span>
+                  </div>
+                  <h2
+                    className="text-2xl font-bold mb-2"
+                    style={{ color: textColor }}
+                  >
+                    {preFormTitle}
+                  </h2>
+                  <p className="text-sm" style={{ color: textColor }}>
+                    {preFormDescription}
+                  </p>
                 </div>
-                <div className="space-y-2">
-                  <div className="h-2 w-full bg-gray-200 rounded-full"></div>
-                  <div className="h-2 w-3/4 bg-gray-200 rounded-full"></div>
-                </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-lg font-semibold mb-2">Casual</h3>
-                <p className="text-sm text-muted-foreground">Friendly, approachable with purple gradients</p>
-              </div>
-            </div>
 
-            {/* Minimal Style - Real Card */}
-            <div className="border border-border rounded-xl overflow-hidden bg-card hover:shadow-xl transition-all duration-300 group">
-              <div className="p-6 bg-gradient-to-br from-gray-50 to-white border-b border-gray-200">
-                <div className="mb-4">
-                  <div className="h-2 w-20 mx-auto mb-2 bg-gray-800 rounded-sm"></div>
-                  <div className="h-2 w-16 mx-auto mb-1 bg-gray-400 rounded-sm"></div>
+                <div className="space-y-4">
+                  <input
+                    type="text"
+                    placeholder="Your name"
+                    className="w-full h-11 px-4 rounded-lg border border-gray-300 bg-white/90 backdrop-blur"
+                    disabled
+                  />
+                  <input
+                    type="email"
+                    placeholder="Your email"
+                    className="w-full h-11 px-4 rounded-lg border border-gray-300 bg-white/90 backdrop-blur"
+                    disabled
+                  />
+                  <button
+                    className="w-full h-11 rounded-lg font-semibold transition-transform hover:scale-105"
+                    style={{
+                      backgroundColor: buttonColor,
+                      color: buttonTextColor,
+                    }}
+                  >
+                    Start Conversation
+                  </button>
                 </div>
-                <div className="space-y-2">
-                  <div className="h-2 w-full bg-gray-200 rounded-sm"></div>
-                  <div className="h-2 w-3/4 bg-gray-200 rounded-sm"></div>
+
+                <div className="mt-6 text-center">
+                  <p className="text-xs" style={{ color: textColor, opacity: 0.7 }}>
+                    Powered by leaveesy
+                  </p>
                 </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-lg font-semibold mb-2">Minimal</h3>
-                <p className="text-sm text-muted-foreground">Simple, elegant with monochrome design</p>
               </div>
             </div>
           </div>
