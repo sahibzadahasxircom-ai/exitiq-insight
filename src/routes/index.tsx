@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, useRef } from "react";
-import { ArrowRight, Sparkles, Play, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, Sparkles, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -25,8 +25,6 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -44,13 +42,6 @@ function Landing() {
 
     return () => observer.disconnect();
   }, []);
-
-  const handlePlayClick = () => {
-    if (videoRef.current) {
-      setIsPlaying(true);
-      videoRef.current.play();
-    }
-  };
 
   // Add custom styles for animations
   useEffect(() => {
@@ -245,37 +236,6 @@ function Landing() {
                   Get Started <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <button
-                onClick={() => document.getElementById('demo-section')?.scrollIntoView({ behavior: 'smooth' })}
-                className="h-12 px-5 md:px-8 text-base border border-border bg-background hover:bg-muted rounded-lg transition-colors"
-              >
-                Explore leaveesy
-              </button>
-            </div>
-          </div>
-
-          {/* Video demo */}
-          <div id="demo-section" className="mx-auto mt-16 max-w-3xl animate-slide-up stagger-3">
-            <div className="relative w-full aspect-video rounded-2xl border border-border bg-gradient-to-br from-gray-900 to-gray-800 shadow-2xl overflow-hidden group cursor-pointer hover:shadow-3xl transition-all duration-300">
-              {!isPlaying && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                  <button 
-                    onClick={handlePlayClick}
-                    className="h-20 w-20 rounded-full bg-blue-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300"
-                  >
-                    <Play className="h-10 w-10 text-white fill-current ml-1" />
-                  </button>
-                </div>
-              )}
-              <video
-                ref={videoRef}
-                src="/leaveesy-demo.mp4"
-                controls
-                className="w-full h-full"
-                poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'%3E%3Crect fill='%231a1a2e' width='1920' height='1080'/%3E%3C/svg%3E"
-              >
-                Your browser does not support the video tag.
-              </video>
             </div>
           </div>
         </div>
@@ -306,20 +266,6 @@ function Landing() {
             </h2>
             <p className="mt-4 text-base md:text-lg text-muted-foreground">
               Visual breakdown of churn causes with trend analysis to identify patterns.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Customize Your Flow */}
-      <section className="border-t border-border bg-background">
-        <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
-          <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
-              Customize your flow
-            </h2>
-            <p className="mt-4 text-base md:text-lg text-muted-foreground">
-              Professional pre-form templates that match your brand. Customize everything in the workspace.
             </p>
           </div>
         </div>
