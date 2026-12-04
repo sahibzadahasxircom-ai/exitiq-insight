@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { Play } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -54,7 +55,7 @@ function Landing() {
               Understand why users leave. <span className="text-muted-foreground">Know what to fix.</span>
             </h1>
             <p className="mx-auto mt-4 md:mt-6 max-w-2xl text-balance text-base md:text-lg md:text-xl text-muted-foreground leading-relaxed">
-              Transform cancellations into customer intelligence. No surveys, no checkboxes. Just smart conversations that uncover why users leave.
+              Forget post-churn emails and boring cancellation surveys. Embed Leaveesy exit interviews directly into your cancel flow to uncover why users leave, who they're switching to, and how to win them back.
             </p>
             <div className="mt-8 md:mt-10 flex flex-wrap items-center justify-center gap-3 md:gap-4">
               <Link to="/auth">
@@ -62,6 +63,26 @@ function Landing() {
                   Get Started
                 </Button>
               </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How Leaveesy Works */}
+      <section className="border-t border-border bg-background">
+        <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
+          <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
+              How Leaveesy Works?
+            </h2>
+          </div>
+          <div className="flex justify-center">
+            <div className="relative rounded-lg border border-border shadow-lg overflow-hidden max-w-3xl w-full aspect-video bg-gray-900">
+              <video
+                src="/leaveesy-demo.mp4"
+                controls
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
         </div>
