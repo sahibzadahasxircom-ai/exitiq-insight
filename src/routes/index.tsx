@@ -88,32 +88,22 @@ function Landing() {
         </div>
       </section>
 
-      {/* Know What to Fix */}
+      {/* Customize Your Flow */}
       <section className="border-t border-border bg-background">
         <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
           <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
             <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
-              Know what to fix
+              Customize your flow
             </h2>
             <p className="mt-4 text-base md:text-lg text-muted-foreground">
-              Visual breakdown of churn causes with trend analysis to identify patterns.
+              Match your brand with custom pre-forms. Add your logo, choose colors, and personalize the experience.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="flex justify-center">
             <img
-              src="/screenshots/dashboard-overview.png"
-              alt="Dashboard Overview"
-              className="rounded-lg border border-border shadow-lg w-full"
-            />
-            <img
-              src="/screenshots/dashboard-cancellations.png"
-              alt="Dashboard Cancellations"
-              className="rounded-lg border border-border shadow-lg w-full"
-            />
-            <img
-              src="/screenshots/dashboard-recommendations.png"
-              alt="Dashboard Recommendations"
-              className="rounded-lg border border-border shadow-lg w-full"
+              src="/screenshots/customize-flow.png"
+              alt="Customize Your Flow"
+              className="rounded-lg border border-border shadow-lg max-w-2xl w-full"
             />
           </div>
         </div>
@@ -130,49 +120,59 @@ function Landing() {
               AI analyzes conversations to identify specific problems like missing features, pricing issues, UI/UX problems, and more.
             </p>
           </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <img
+              src="/screenshots/dashboard-overview.png"
+              alt="Dashboard Overview"
+              className="rounded-lg border border-border shadow-lg w-full"
+            />
+            <img
+              src="/screenshots/dashboard-cancellations.png"
+              alt="Dashboard Cancellations"
+              className="rounded-lg border border-border shadow-lg w-full"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Cancellation Interviews */}
+      <section className="border-t border-border bg-background">
+        <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
+          <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
+              Cancellation interviews
+            </h2>
+            <p className="mt-4 text-base md:text-lg text-muted-foreground">
+              View detailed conversations with users who cancelled. Read their actual messages and understand their reasons.
+            </p>
+          </div>
           <div className="flex justify-center">
             <img
               src="/screenshots/cancellations-list.png"
-              alt="Cancellations List"
+              alt="Cancellation Interviews"
               className="rounded-lg border border-border shadow-lg max-w-2xl w-full"
             />
           </div>
         </div>
       </section>
 
-      {/* Customize Your Flow */}
+      {/* Know What to Fix */}
       <section className="border-t border-border bg-background">
         <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
           <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
             <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
-              Customize your flow
+              Know what to fix
             </h2>
             <p className="mt-4 text-base md:text-lg text-muted-foreground">
-              Match your brand with custom pre-forms. Add your logo, choose colors, and personalize the experience.
+              Get AI-powered recommendations based on user feedback. Prioritize improvements that will have the biggest impact.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="border border-border rounded-xl p-6 bg-card">
-              <div className="h-32 bg-gradient-to-br from-blue-50 to-white rounded-lg mb-4 flex items-center justify-center">
-                <div className="text-sm text-muted-foreground">Professional Style</div>
-              </div>
-              <h3 className="text-lg font-semibold mb-2">Professional</h3>
-              <p className="text-sm text-muted-foreground">Clean and minimal design for enterprise products</p>
-            </div>
-            <div className="border border-border rounded-xl p-6 bg-card">
-              <div className="h-32 bg-gradient-to-br from-purple-50 to-white rounded-lg mb-4 flex items-center justify-center">
-                <div className="text-sm text-muted-foreground">Casual Style</div>
-              </div>
-              <h3 className="text-lg font-semibold mb-2">Casual</h3>
-              <p className="text-sm text-muted-foreground">Friendly and approachable for consumer apps</p>
-            </div>
-            <div className="border border-border rounded-xl p-6 bg-card">
-              <div className="h-32 bg-gradient-to-br from-green-50 to-white rounded-lg mb-4 flex items-center justify-center">
-                <div className="text-sm text-muted-foreground">Minimal Style</div>
-              </div>
-              <h3 className="text-lg font-semibold mb-2">Minimal</h3>
-              <p className="text-sm text-muted-foreground">Simple and focused for streamlined experiences</p>
-            </div>
+          <div className="flex justify-center">
+            <img
+              src="/screenshots/dashboard-recommendations.png"
+              alt="Dashboard Recommendations"
+              className="rounded-lg border border-border shadow-lg max-w-2xl w-full"
+            />
           </div>
         </div>
       </section>
