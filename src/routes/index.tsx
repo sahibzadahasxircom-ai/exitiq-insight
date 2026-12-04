@@ -81,6 +81,117 @@ function Landing() {
         </div>
       </section>
 
+      {/* Know What to Fix */}
+      <section className="border-t border-border bg-background">
+        <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
+          <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
+              Know what to fix
+            </h2>
+            <p className="mt-4 text-base md:text-lg text-muted-foreground">
+              Visual breakdown of churn causes with trend analysis to identify patterns.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Extract Causes of Churn */}
+      <section className="border-t border-border bg-background">
+        <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
+          <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
+              Extract causes of churn
+            </h2>
+            <p className="mt-4 text-base md:text-lg text-muted-foreground">
+              AI analyzes conversations to identify specific problems like missing features, pricing issues, UI/UX problems, and more.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Integrations */}
+      <section className="border-t border-border bg-background">
+        <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
+          <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
+              Easy integrations
+            </h2>
+            <p className="mt-4 text-base md:text-lg text-muted-foreground">
+              Connect leaveesy to your product in minutes with simple setup options.
+            </p>
+          </div>
+
+          <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
+              <h3 className="text-lg font-semibold mb-2">JavaScript Widget</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Track button clicks automatically - Sign Out, Cancel Subscription, Delete Account
+              </p>
+              <div className="rounded-md bg-muted border border-border p-3">
+                <code className="text-xs text-foreground font-mono break-all">
+                  &lt;script src="/widget.js"&gt;&lt;/script&gt;
+                </code>
+              </div>
+            </div>
+
+            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
+              <h3 className="text-lg font-semibold mb-2">Webhooks</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Send events from your backend when users cancel or delete accounts
+              </p>
+              <div className="rounded-md bg-muted border border-border p-3">
+                <code className="text-xs text-foreground font-mono break-all">
+                  POST /api/webhook
+                </code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section className="border-t border-border bg-background">
+        <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
+          <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
+              Simple, transparent pricing
+            </h2>
+            <p className="mt-4 text-base md:text-lg text-muted-foreground">
+              Start free, upgrade as you grow. No hidden fees.
+            </p>
+          </div>
+
+          <div className="mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
+              <h3 className="text-lg font-semibold mb-2">Free</h3>
+              <div className="text-3xl font-bold mb-4">$0</div>
+              <p className="text-sm text-muted-foreground mb-4">5 interviews/month</p>
+              <Link to="/auth">
+                <Button className="w-full">Get started</Button>
+              </Link>
+            </div>
+
+            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
+              <h3 className="text-lg font-semibold mb-2">Starter</h3>
+              <div className="text-3xl font-bold mb-4">$27<span className="text-sm font-normal text-muted-foreground">/mo</span></div>
+              <p className="text-sm text-muted-foreground mb-4">75 interviews/month</p>
+              <Link to="/auth">
+                <Button className="w-full">Get started</Button>
+              </Link>
+            </div>
+
+            <div className="border border-border rounded-xl p-6 bg-card hover:shadow-lg transition-shadow">
+              <h3 className="text-lg font-semibold mb-2">Pro</h3>
+              <div className="text-3xl font-bold mb-4">$97<span className="text-sm font-normal text-muted-foreground">/mo</span></div>
+              <p className="text-sm text-muted-foreground mb-4">250 interviews/month</p>
+              <Link to="/auth">
+                <Button className="w-full">Get started</Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="border-t border-border bg-background">
         <div className="mx-auto max-w-6xl px-4 md:px-6 py-12">
@@ -91,6 +202,7 @@ function Landing() {
             <div className="flex gap-6 text-sm text-muted-foreground">
               <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
               <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>
+              <a href="/refund" className="hover:text-foreground transition-colors">Refund Policy</a>
             </div>
           </div>
         </div>
