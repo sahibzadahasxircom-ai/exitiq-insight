@@ -33,6 +33,56 @@ const AMBER = "#d97706";
 const VIOLET = "#7c3aed";
 const SLATE = "#64748b";
 
+// Function to capitalize and fix grammar in quotes
+function capitalizeAndFixGrammar(text: string): string {
+  if (!text) return "";
+
+  let result = text.trim();
+
+  // Capitalize first letter
+  result = result.charAt(0).toUpperCase() + result.slice(1);
+
+  // Capitalize after sentence-ending punctuation
+  result = result.replace(/([.!?]\s+)([a-z])/g, (match, punctuation, letter) => {
+    return punctuation + letter.toUpperCase();
+  });
+
+  // Ensure proper punctuation at the end
+  if (!/[.!?]$/.test(result)) {
+    result += ".";
+  }
+
+  // Fix common grammatical issues
+  result = result.replace(/\bi\b/g, "I"); // lowercase i to uppercase I
+  result = result.replace(/\bim\b/g, "I'm"); // im to I'm
+  result = result.replace(/\bdont\b/g, "don't"); // dont to don't
+  result = result.replace(/\bwont\b/g, "won't"); // wont to won't
+  result = result.replace(/\bcant\b/g, "can't"); // cant to can't
+  result = result.replace(/\bdidnt\b/g, "didn't"); // didnt to didn't
+  result = result.replace(/\bwouldnt\b/g, "wouldn't"); // wouldnt to wouldn't
+  result = result.replace(/\bshouldnt\b/g, "shouldn't"); // shouldnt to shouldn't
+  result = result.replace(/\bcouldnt\b/g, "couldn't"); // couldnt to couldn't
+  result = result.replace(/\bdoesnt\b/g, "doesn't"); // doesnt to doesn't
+  result = result.replace(/\barent\b/g, "aren't"); // arent to aren't
+  result = result.replace(/\bwasnt\b/g, "wasn't"); // wasnt to wasn't
+  result = result.replace(/\bwere not\b/g, "weren't"); // were not to weren't
+  result = result.replace(/\bthats\b/g, "that's"); // thats to that's
+  result = result.replace(/\bits\b/g, "it's"); // its to it's (when used as contraction)
+  result = result.replace(/\byoure\b/g, "you're"); // youre to you're
+  result = result.replace(/\btheyre\b/g, "they're"); // theyre to they're
+  result = result.replace(/\btheres\b/g, "there's"); // theres to there's
+  result = result.replace(/\bheres\b/g, "here's"); // heres to here's
+
+  // Fix spacing around punctuation
+  result = result.replace(/\s+([.,!?;:])/g, "$1"); // remove space before punctuation
+  result = result.replace(/([.,!?;:])\s*/g, "$1 "); // ensure space after punctuation
+
+  // Fix multiple spaces
+  result = result.replace(/\s+/g, " ");
+
+  return result.trim();
+}
+
 // Process real data from Supabase for dashboard
 function processDashboardData(dashboardData: any, insightsData: any) {
   const sessions = dashboardData?.sessions || [];
@@ -678,7 +728,7 @@ function CustomerVoice({ data }: { data: any }) {
       <SectionHead title="Users Voice" subtitle="What users said in their own words." />
       <div className="rounded-lg border border-gray-200 bg-white p-5 md:p-6">
         <blockquote key={idx} className="text-lg font-normal leading-relaxed tracking-tight text-gray-900 md:text-xl">
-          &ldquo;{q.quote}&rdquo;
+          &ldquo;{capitalizeAndFixGrammar(q.quote)}&rdquo;
         </blockquote>
         <p className="mt-4 text-xs uppercase tracking-wide text-gray-500">{q.attribution}</p>
         <div className="mt-4 flex gap-1.5">
