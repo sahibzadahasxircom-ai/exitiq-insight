@@ -53,11 +53,19 @@ function CustomerInterview() {
   });
 
   const [input, setInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [data?.messages.length, send.isPending]);
+  }, [data?.messages.length, isTyping]);
+
+  // Reset typing state when data updates
+  useEffect(() => {
+    if (data && data.messages.length > 0) {
+      setIsTyping(false);
+    }
+  }, [data?.messages.length]);
 
   if (isLoading) return <CenterMessage text="Loading conversation…" />;
   if (error || !data) return <CenterMessage text="This conversation link is invalid or has been removed." />;
@@ -74,6 +82,7 @@ function CustomerInterview() {
     const v = input.trim();
     if (!v || send.isPending || done) return;
     setInput("");
+    setIsTyping(true);
     send.mutate(v);
   }
 
@@ -108,7 +117,7 @@ function CustomerInterview() {
               {messages.map((m) => (
                 <Bubble key={m.id} role={m.role as "assistant" | "user"} text={m.message_content} companyName={companyName} />
               ))}
-              {send.isPending && <Typing companyName={companyName} />}
+              {(isTyping || send.isPending) && <Typing companyName={companyName} />}
             </div>
           )}
         </div>
@@ -129,13 +138,13 @@ function CustomerInterview() {
                 }}
                 rows={1}
                 placeholder="Type your response…"
-                disabled={send.isPending}
+                disabled={isTyping || send.isPending}
                 className="max-h-40 min-h-[40px] w-full resize-none bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground disabled:opacity-60"
               />
               <Button
                 size="icon"
                 onClick={handleSend}
-                disabled={!input.trim() || send.isPending}
+                disabled={!input.trim() || isTyping || send.isPending}
                 aria-label="Send"
                 className="h-9 w-9 shrink-0 rounded-xl"
               >

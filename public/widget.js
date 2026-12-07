@@ -162,12 +162,12 @@
         this.queue.push({ name: eventName, data: data });
         return;
       }
-      
-      // For SignOut, CancelSubscription, DeleteAccount events, show loading modal immediately
+
+      // For SignOut, CancelSubscription, DeleteAccount events, show pre-form modal immediately with loading state
       if ((eventName === 'SignOut' || eventName === 'CancelSubscription' || eventName === 'DeleteAccount')) {
-        this.showLoadingModal();
+        this.showPreFormModal();
       }
-      
+
       // Send event to backend
       var payload = {
         company_id: this.companyId,
@@ -177,7 +177,7 @@
         url: window.location.href,
         user_agent: navigator.userAgent
       };
-      
+
       // Determine API URL from widget script source (cross-origin support)
       var script = document.currentScript || document.querySelector('script[src*="widget.js"]');
       var apiUrl;
@@ -187,7 +187,7 @@
       } else {
         apiUrl = (window.location.origin || 'http://localhost:8080') + '/api/widget/events';
       }
-      
+
       // Use fetch with proper headers for JSON content type
       console.log('Leaveesy Widget: Sending event to API:', apiUrl);
       console.log('Leaveesy Widget: Request payload:', payload);
@@ -201,7 +201,7 @@
       }).then(function(response) {
         console.log('Leaveesy Widget: Response received, status:', response.status);
         console.log('Leaveesy Widget: Response headers:', response.headers);
-        
+
         if (!response.ok) {
           console.error('Leaveesy Widget: Failed to send event, status:', response.status);
           if (window.leaveesy.modal) {
@@ -209,7 +209,7 @@
           }
           return;
         }
-        
+
         // Parse response to get interview session ID
         return response.text().then(function(text) {
           console.log('Leaveesy Widget: Raw response text:', text);
@@ -219,11 +219,11 @@
             console.log('Leaveesy Widget: Event name:', eventName);
             console.log('Leaveesy Widget: Has interviewSessionId:', !!data.interviewSessionId);
             console.log('Leaveesy Widget: interviewSessionId value:', data.interviewSessionId);
-            
-            // If this is a SignOut, CancelSubscription, or DeleteAccount event and we got an interview session ID, show pre-form modal
+
+            // If this is a SignOut, CancelSubscription, or DeleteAccount event and we got an interview session ID, update pre-form modal
             if ((eventName === 'SignOut' || eventName === 'CancelSubscription' || eventName === 'DeleteAccount') && data.interviewSessionId) {
-              console.log('Leaveesy Widget: Showing pre-form modal for event:', eventName, 'session:', data.interviewSessionId);
-              
+              console.log('Leaveesy Widget: Updating pre-form modal for event:', eventName, 'session:', data.interviewSessionId);
+
               // Get the leaveesy URL from the script source
               var script = document.currentScript || document.querySelector('script[src*="widget.js"]');
               var leaveesyUrl;
@@ -238,14 +238,15 @@
               } else {
                 leaveesyUrl = 'https://leaveesy.vercel.app/pre-form/' + data.interviewSessionId + '?modal=true';
               }
-              
+
               console.log('Leaveesy Widget: Pre-form URL:', leaveesyUrl);
-              
-              // Replace loading modal with actual pre-form
-              window.leaveesy.showModal(leaveesyUrl);
+
+              // Update existing modal with actual pre-form iframe
+              window.leaveesy.updateModalWithIframe(leaveesyUrl);
             } else if (data.error === 'limit_reached') {
               // Show upgrade modal instead of pre-form
               console.log('Leaveesy Widget: Limit reached, showing upgrade modal');
+              window.leaveesy.closeModal();
               window.leaveesy.showUpgradeModal(data.message, data.planName, data.currentUsage, data.limit);
             } else {
               console.log('Leaveesy Widget: Not showing modal - conditions not met');
@@ -267,35 +268,75 @@
           window.leaveesy.closeModal();
         }
       });
-      
+
       console.log('Leaveesy Widget: Tracked event', eventName, payload);
     },
     
-    showLoadingModal: function() {
+    showPreFormModal: function() {
       // Remove existing modal if any
       if (this.modal) {
         document.body.removeChild(this.modal);
       }
-      
+
       // Hide body scroll
       document.body.style.overflow = 'hidden';
-      
+
       // Create modal overlay
       var modal = document.createElement('div');
       modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:99999;display:flex;align-items:center;justify-content:center;';
-      
-      // Create loading container
+
+      // Create modal container
       var container = document.createElement('div');
-      container.style.cssText = 'background:white;border-radius:16px;max-width:600px;width:90%;height:400px;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);position:relative;display:flex;align-items:center;justify-content:center;';
-      
+      container.style.cssText = 'background:white;border-radius:16px;max-width:600px;width:90%;height:85vh;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);position:relative;';
+
       // Add loading spinner
       var spinner = document.createElement('div');
+      spinner.id = 'leaveesy-loading-spinner';
+      spinner.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%, -50%);';
       spinner.innerHTML = '<div style="width:40px;height:40px;border:4px solid #f3f3f3;border-top:4px solid #2563eb;border-radius:50%;animation:spin 1s linear infinite;"></div><style>@keyframes spin {0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}</style>';
-      
+
+      // Create close button
+      var closeBtn = document.createElement('button');
+      closeBtn.innerHTML = '×';
+      closeBtn.style.cssText = 'position:absolute;top:16px;right:16px;background:none;border:none;font-size:28px;cursor:pointer;color:#666;padding:8px;line-height:1;z-index:10;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;transition:background-color 0.2s;';
+      closeBtn.onclick = function() {
+        document.body.removeChild(modal);
+        document.body.style.overflow = '';
+        window.leaveesy.modal = null;
+      };
+
+      closeBtn.onmouseover = function() {
+        closeBtn.style.backgroundColor = 'rgba(0,0,0,0.05)';
+      };
+
+      closeBtn.onmouseout = function() {
+        closeBtn.style.backgroundColor = 'transparent';
+      };
+
+      // Assemble modal
+      container.appendChild(closeBtn);
       container.appendChild(spinner);
       modal.appendChild(container);
       document.body.appendChild(modal);
       this.modal = modal;
+    },
+
+    updateModalWithIframe: function(url) {
+      if (!this.modal) return;
+
+      var container = this.modal.querySelector('div');
+      var spinner = document.getElementById('leaveesy-loading-spinner');
+
+      if (spinner) {
+        spinner.remove();
+      }
+
+      // Create iframe
+      var iframe = document.createElement('iframe');
+      iframe.src = url;
+      iframe.style.cssText = 'width:100%;height:100%;border:none;border-radius:16px;overflow:hidden;';
+
+      container.appendChild(iframe);
     },
     
     closeModal: function() {
