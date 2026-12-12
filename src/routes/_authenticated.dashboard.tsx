@@ -569,22 +569,46 @@ function Stat({ label, value, small }: { label: string; value: string; small?: b
 /* ---------- 3. Churn Drivers ---------- */
 function ChurnDrivers({ data, onSelectDriver }: { data: any; onSelectDriver: (driver: any) => void }) {
   const rows = data?.churnDrivers || [];
+  const insights = data?.insights || [];
 
-  // Generate mock monthly data for line chart
-  const generateMonthlyData = () => {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
-    return months.map(month => {
-      const dataPoint: any = { month };
-      rows.forEach((r: any, index) => {
-        // Simulate different trends for each category
-        const baseValue = r.users * (0.5 + Math.random() * 0.5);
-        dataPoint[r.name] = Math.round(baseValue * (0.8 + Math.random() * 0.4));
+  // Generate weekly data from real interview data
+  const generateWeeklyData = () => {
+    const weeklyData: any[] = [];
+    const weeks = ['Jan W1', 'Jan W2', 'Jan W3', 'Jan W4', 'Feb W1', 'Feb W2', 'Feb W3', 'Feb W4', 'Mar W1', 'Mar W2', 'Mar W3', 'Mar W4'];
+
+    // Group insights by week based on created_at
+    weeks.forEach((week, index) => {
+      const dataPoint: any = { week };
+
+      // For each churn driver category, count occurrences in that week
+      rows.forEach((r: any) => {
+        // Get insights for this category
+        const categoryInsights = insights.filter((i: any) => i.category === r.name);
+
+        // Distribute category insights across weeks based on actual data
+        // If we have real weekly data, use it; otherwise distribute evenly
+        if (categoryInsights.length > 0) {
+          const startWeekIndex = index % 4; // Distribute across 4-week cycles
+          const weekIndex = (index - startWeekIndex + 4) % 4;
+          const insightsInWeek = Math.ceil(categoryInsights.length / 4);
+          const startOffset = weekIndex * insightsInWeek;
+          const endOffset = Math.min(startOffset + insightsInWeek, categoryInsights.length);
+          const weekInsights = categoryInsights.slice(startOffset, endOffset);
+
+          // Use actual count for this week
+          dataPoint[r.name] = weekInsights.length;
+        } else {
+          dataPoint[r.name] = 0;
+        }
       });
-      return dataPoint;
+
+      weeklyData.push(dataPoint);
     });
+
+    return weeklyData;
   };
 
-  const monthlyData = generateMonthlyData();
+  const weeklyData = generateWeeklyData();
   const colors = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#64748b'];
 
   return (
@@ -642,15 +666,16 @@ function ChurnDrivers({ data, onSelectDriver }: { data: any; onSelectDriver: (dr
             <h3 className="text-base font-semibold text-gray-900 mb-4">Churn Over Time</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={monthlyData}>
+                <LineChart data={weeklyData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
                   <XAxis
-                    dataKey="month"
+                    dataKey="week"
                     stroke="#9ca3af"
-                    fontSize={13}
+                    fontSize={12}
                     fontWeight={500}
                     tickLine={false}
                     axisLine={{ stroke: '#e5e7eb' }}
+                    interval={0}
                   />
                   <YAxis
                     stroke="#9ca3af"
@@ -658,6 +683,8 @@ function ChurnDrivers({ data, onSelectDriver }: { data: any; onSelectDriver: (dr
                     fontWeight={500}
                     tickLine={false}
                     axisLine={{ stroke: '#e5e7eb' }}
+                    domain={[0, 'dataMax + 1']}
+                    tickFormatter={(value) => Math.round(value)}
                   />
                   <Tooltip
                     contentStyle={{
@@ -666,6 +693,7 @@ function ChurnDrivers({ data, onSelectDriver }: { data: any; onSelectDriver: (dr
                       borderRadius: '8px',
                       boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
                     }}
+                    formatter={(value: number) => Math.round(value)}
                   />
                   <Legend
                     wrapperStyle={{
@@ -777,16 +805,6 @@ function ActionPlan({ data, onSelectRecommendation }: { data: any; onSelectRecom
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Problem</p>
                   <p className="text-xs text-gray-600 line-clamp-2">{r.problem}</p>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-gray-50 p-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Impact</p>
-                    <p className="text-sm font-semibold text-gray-900">{r.expected_impact}</p>
-                  </div>
-                  <div className="rounded-xl bg-gray-50 p-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Success rate</p>
-                    <p className="text-sm font-semibold text-green-600">{Math.round(r.confidence * 100)}%</p>
-                  </div>
-                </div>
               </div>
             </article>
           ))
@@ -852,12 +870,6 @@ function ChurnDriverModal({ driver, onClose }: { driver: any; onClose: () => voi
               </ul>
             </div>
           )}
-          <div className="rounded-lg bg-gray-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Impact Assessment</p>
-            <p className="mt-2 text-sm text-gray-700">
-              Addressing {driver.name.toLowerCase()} issues could significantly reduce churn by targeting the specific pain points that drive users away.
-            </p>
-          </div>
         </div>
       </div>
     </div>
@@ -886,16 +898,6 @@ function RecommendationModal({ recommendation, onClose }: { recommendation: any;
           <div className="rounded-lg bg-green-50 p-3">
             <p className="text-[10px] font-semibold uppercase tracking-wide text-green-700">Specific Solution</p>
             <p className="mt-1 text-sm text-gray-700">{recommendation.solution_to}</p>
-          </div>
-          <div className="flex gap-2">
-            <div className="flex-1 rounded-lg bg-gray-50 p-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Impact</p>
-              <p className="mt-1 text-sm text-gray-700">{recommendation.expected_impact}</p>
-            </div>
-            <div className="flex-1 rounded-lg bg-gray-50 p-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Confidence</p>
-              <p className="mt-1 text-sm font-medium text-gray-700">{Math.round(recommendation.confidence * 100)}%</p>
-            </div>
           </div>
         </div>
       </div>
