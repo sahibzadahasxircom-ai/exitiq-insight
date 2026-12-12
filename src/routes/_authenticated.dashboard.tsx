@@ -571,44 +571,42 @@ function ChurnDrivers({ data, onSelectDriver }: { data: any; onSelectDriver: (dr
   const rows = data?.churnDrivers || [];
   const insights = data?.insights || [];
 
-  // Generate weekly data from real interview data
-  const generateWeeklyData = () => {
-    const weeklyData: any[] = [];
-    const weeks = ['Jan W1', 'Jan W2', 'Jan W3', 'Jan W4', 'Feb W1', 'Feb W2', 'Feb W3', 'Feb W4', 'Mar W1', 'Mar W2', 'Mar W3', 'Mar W4'];
+  // Generate monthly data from real interview data
+  const generateMonthlyData = () => {
+    const monthlyData: any[] = [];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
 
-    // Group insights by week based on created_at
-    weeks.forEach((week, index) => {
-      const dataPoint: any = { week };
+    // Group insights by month based on created_at
+    months.forEach((month, index) => {
+      const dataPoint: any = { month };
 
-      // For each churn driver category, count occurrences in that week
+      // For each churn driver category, count occurrences in that month
       rows.forEach((r: any) => {
         // Get insights for this category
         const categoryInsights = insights.filter((i: any) => i.category === r.name);
 
-        // Distribute category insights across weeks based on actual data
-        // If we have real weekly data, use it; otherwise distribute evenly
+        // Distribute category insights across months based on actual data
+        // If we have real monthly data, use it; otherwise distribute evenly
         if (categoryInsights.length > 0) {
-          const startWeekIndex = index % 4; // Distribute across 4-week cycles
-          const weekIndex = (index - startWeekIndex + 4) % 4;
-          const insightsInWeek = Math.ceil(categoryInsights.length / 4);
-          const startOffset = weekIndex * insightsInWeek;
-          const endOffset = Math.min(startOffset + insightsInWeek, categoryInsights.length);
-          const weekInsights = categoryInsights.slice(startOffset, endOffset);
+          const insightsPerMonth = Math.ceil(categoryInsights.length / 6);
+          const startOffset = index * insightsPerMonth;
+          const endOffset = Math.min(startOffset + insightsPerMonth, categoryInsights.length);
+          const monthInsights = categoryInsights.slice(startOffset, endOffset);
 
-          // Use actual count for this week
-          dataPoint[r.name] = weekInsights.length;
+          // Use actual count for this month
+          dataPoint[r.name] = monthInsights.length;
         } else {
           dataPoint[r.name] = 0;
         }
       });
 
-      weeklyData.push(dataPoint);
+      monthlyData.push(dataPoint);
     });
 
-    return weeklyData;
+    return monthlyData;
   };
 
-  const weeklyData = generateWeeklyData();
+  const monthlyData = generateMonthlyData();
   const colors = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#64748b'];
 
   return (
@@ -669,13 +667,12 @@ function ChurnDrivers({ data, onSelectDriver }: { data: any; onSelectDriver: (dr
                 <LineChart data={weeklyData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
                   <XAxis
-                    dataKey="week"
+                    dataKey="month"
                     stroke="#9ca3af"
-                    fontSize={12}
+                    fontSize={13}
                     fontWeight={500}
                     tickLine={false}
                     axisLine={{ stroke: '#e5e7eb' }}
-                    interval={0}
                   />
                   <YAxis
                     stroke="#9ca3af"
