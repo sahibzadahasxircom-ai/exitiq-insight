@@ -213,17 +213,6 @@ function PricingPage() {
                   </p>
                 </div>
 
-                <div className="flex-1 mb-6">
-                  <ul className="space-y-3">
-                    {features.map((feature: string, index: number) => (
-                      <li key={index} className="flex items-start">
-                        <Check className="h-5 w-5 text-green-600 mr-2 flex-shrink-0 mt-0.5" />
-                        <span className="text-sm text-slate-700">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
                 {plan.is_custom ? (
                   <Button className="w-full" variant="outline" asChild>
                     <Link to="mailto:sales@leaveesy.com">Contact Sales</Link>

@@ -264,8 +264,8 @@ function Landing() {
               <h3 className="text-lg font-semibold mb-2">Starter</h3>
               <div className="text-3xl font-bold mb-4">$27<span className="text-sm font-normal text-muted-foreground">/mo</span></div>
               <p className="text-sm text-muted-foreground mb-4">75 interviews/month</p>
-              <Link to="/auth">
-                <Button className="w-full">Get started</Button>
+              <Link to="/pricing">
+                <Button className="w-full">Subscribe</Button>
               </Link>
             </div>
 
@@ -273,8 +273,8 @@ function Landing() {
               <h3 className="text-lg font-semibold mb-2">Pro</h3>
               <div className="text-3xl font-bold mb-4">$97<span className="text-sm font-normal text-muted-foreground">/mo</span></div>
               <p className="text-sm text-muted-foreground mb-4">250 interviews/month</p>
-              <Link to="/auth">
-                <Button className="w-full">Get started</Button>
+              <Link to="/pricing">
+                <Button className="w-full">Subscribe</Button>
               </Link>
             </div>
           </div>
