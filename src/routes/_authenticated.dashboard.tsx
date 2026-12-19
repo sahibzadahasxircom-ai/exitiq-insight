@@ -664,7 +664,7 @@ function ChurnDrivers({ data, onSelectDriver }: { data: any; onSelectDriver: (dr
             <h3 className="text-base font-semibold text-gray-900 mb-4">Churn Over Time</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={weeklyData}>
+                <LineChart data={monthlyData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
                   <XAxis
                     dataKey="month"
