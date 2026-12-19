@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({ meta: [{ title: "Terms of Service — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Terms of Service — LeaveFix" }] }),
   component: TermsPage,
 });
 
@@ -17,7 +17,7 @@ function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold">1. Acceptance of Terms</h2>
             <p className="text-muted-foreground">
-              By accessing and using leaveesy, you agree to be bound by these Terms of Service. 
+              By accessing and using LeaveFix, you agree to be bound by these Terms of Service. 
               If you do not agree to these terms, please do not use our service.
             </p>
           </section>
@@ -25,7 +25,7 @@ function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold">2. Services</h2>
             <p className="text-muted-foreground">
-              leaveesy provides customer exit interview and churn intelligence services through a SaaS platform. 
+              LeaveFix provides customer exit interview and churn intelligence services through a SaaS platform. 
               We reserve the right to modify, suspend, or discontinue any aspect of our service at any time.
             </p>
           </section>
@@ -54,7 +54,7 @@ function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold">5. Intellectual Property</h2>
             <p className="text-muted-foreground">
-              All content, features, and functionality of leaveesy are owned by us and are protected 
+              All content, features, and functionality of LeaveFix are owned by us and are protected 
               by international copyright, trademark, and other intellectual property laws.
             </p>
           </section>
@@ -62,7 +62,7 @@ function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold">6. Limitation of Liability</h2>
             <p className="text-muted-foreground">
-              leaveesy shall not be liable for any indirect, incidental, special, or consequential damages 
+              LeaveFix shall not be liable for any indirect, incidental, special, or consequential damages 
               resulting from the use or inability to use our service.
             </p>
           </section>

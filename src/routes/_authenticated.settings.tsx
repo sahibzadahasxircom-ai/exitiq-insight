@@ -11,8 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
-      { title: "Settings — leaveesy" },
-      { name: "description", content: "Manage your leaveesy workspace, integrations, and notifications." },
+      { title: "Settings — LeaveFix" },
+      { name: "description", content: "Manage your LeaveFix workspace, integrations, and notifications." },
     ],
   }),
   component: Settings,
@@ -45,7 +45,7 @@ function Settings() {
           <p className="mt-1 text-sm text-muted-foreground">Workspace, integrations, and notifications.</p>
         </div>
 
-        <Section title="Company" description="How your workspace appears across leaveesy.">
+        <Section title="Company" description="How your workspace appears across LeaveFix.">
           <div className="grid gap-2">
             <Label htmlFor="company">Company name</Label>
             <Input id="company" value={companyName} onChange={(e) => setCompanyName(e.target.value)} disabled={!isOwner} />
@@ -60,7 +60,7 @@ function Settings() {
           )}
         </Section>
 
-        <Section title="Notifications" description="Control when leaveesy emails you.">
+        <Section title="Notifications" description="Control when LeaveFix emails you.">
           <ToggleRow
             label="New interview completed"
             desc="Get an email each time a customer finishes an exit interview."

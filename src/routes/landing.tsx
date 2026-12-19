@@ -5,17 +5,17 @@ import { Play } from "lucide-react";
 export const Route = createFileRoute("/landing")({
   head: () => ({
     meta: [
-      { title: "leaveesy — Your software knows its features. Now it knows your customers." },
+      { title: "LeaveFix — Your software knows its features. Now it knows your customers." },
       {
         name: "description",
         content:
-          "leaveesy reads your changelogs, understands your product, and asks customers the right questions. Turn every cancellation into actionable intelligence with AI-powered exit interviews.",
+          "LeaveFix reads your changelogs, understands your product, and asks customers the right questions. Turn every cancellation into actionable intelligence with AI-powered exit interviews.",
       },
-      { property: "og:title", content: "leaveesy — AI-powered churn intelligence for modern SaaS" },
+      { property: "og:title", content: "LeaveFix — AI-powered churn intelligence for modern SaaS" },
       {
         property: "og:description",
         content:
-          "Your software knows its features. Now it knows your customers. leaveesy learns your product and asks intelligent questions to uncover churn reasons, competitor insights, and revenue risks.",
+          "Your software knows its features. Now it knows your customers. LeaveFix learns your product and asks intelligent questions to uncover churn reasons, competitor insights, and revenue risks.",
       },
     ],
   }),
@@ -29,7 +29,7 @@ function Landing() {
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-6">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/leaveesy.png" alt="leaveesy" className="h-8 w-auto object-contain md:h-32" />
+            <img src="/leaveesy.png" alt="LeaveFix" className="h-8 w-auto object-contain md:h-32" />
           </Link>
           <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
             <a href="#how-it-works" className="hover:text-foreground transition-colors">How it works</a>
@@ -55,7 +55,7 @@ function Landing() {
               Understand why users leave. <span className="text-muted-foreground">Know what to fix.</span>
             </h1>
             <p className="mx-auto mt-4 md:mt-6 max-w-2xl text-balance text-base md:text-lg md:text-xl text-muted-foreground leading-relaxed">
-              Forget post-churn emails and boring cancellation surveys. Embed Leaveesy exit interviews directly into your cancel flow to uncover why users leave, who they're switching to, and how to win them back.
+              Forget post-churn emails and boring cancellation surveys. Embed LeaveFix exit interviews directly into your cancel flow to uncover why users leave, who they're switching to, and how to win them back.
             </p>
             <div className="mt-8 md:mt-10 flex flex-wrap items-center justify-center gap-3 md:gap-4">
               <Link to="/auth">
@@ -68,12 +68,12 @@ function Landing() {
         </div>
       </section>
 
-      {/* How Leaveesy Works */}
+      {/* How LeaveFix Works */}
       <section className="border-t border-border bg-background">
         <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
           <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
             <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
-              How Leaveesy Works?
+              How LeaveFix Works?
             </h2>
           </div>
           <div className="flex justify-center">
@@ -93,10 +93,10 @@ function Landing() {
         <div className="mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
           <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
             <h2 className="text-2xl md:text-3xl font-semibold tracking-tight md:text-4xl">
-              leaveesy knows your product
+              LeaveFix knows your product
             </h2>
             <p className="mt-4 text-base md:text-lg text-muted-foreground">
-              Provide your product knowledge and what's new. leaveesy asks relevant questions based on this information.
+              Provide your product knowledge and what's new. LeaveFix asks relevant questions based on this information.
             </p>
           </div>
           <div className="flex justify-center">
@@ -206,7 +206,7 @@ function Landing() {
               Easy integrations
             </h2>
             <p className="mt-4 text-base md:text-lg text-muted-foreground">
-              Connect leaveesy to your product in minutes with simple setup options.
+              Connect LeaveFix to your product in minutes with simple setup options.
             </p>
           </div>
 
@@ -286,7 +286,7 @@ function Landing() {
         <div className="mx-auto max-w-6xl px-4 md:px-6 py-12">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-muted-foreground">
-              © 2026 leaveesy. All rights reserved.
+              © 2026 LeaveFix. All rights reserved.
             </p>
             <div className="flex gap-6 text-sm text-muted-foreground">
               <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>

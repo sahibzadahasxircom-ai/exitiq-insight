@@ -365,7 +365,7 @@ function WebhookModal({ integrationId, onClose }: { integrationId: string | null
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground mt-2">
-                Use this secret to verify webhook signatures from leaveesy.
+                Use this secret to verify webhook signatures from LeaveFix.
               </p>
             </CardContent>
           </Card>

@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { listInterviewSessions, listInsights, getInterviewSession, getInterviewMessages } from "@/lib/interview.functions";
 
 export const Route = createFileRoute("/_authenticated/interviews")({
-  head: () => ({ meta: [{ title: "Cancellations — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Cancellations — LeaveFix" }] }),
   component: InterviewLibrary,
 });
 
@@ -319,7 +319,7 @@ function InterviewDetailContent({ interviewId }: { interviewId: string }) {
                   }`}
                 >
                   <p className="text-xs font-medium mb-1">
-                    {message.role === 'user' ? 'Customer' : 'leaveesy'}
+                    {message.role === 'user' ? 'Customer' : 'LeaveFix'}
                   </p>
                   <p className="text-sm leading-relaxed">
                     {message.message_content}

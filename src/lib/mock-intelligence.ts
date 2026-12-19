@@ -1,4 +1,4 @@
-// Mock intelligence data for Leaveesy founder dashboard.
+// Mock intelligence data for LeaveFix founder dashboard.
 // Replace with live AI-generated data later; keep the shape identical.
 
 export type Sentiment = "positive" | "neutral" | "frustrated" | "angry";

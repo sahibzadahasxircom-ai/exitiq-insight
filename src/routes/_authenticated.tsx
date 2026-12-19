@@ -58,7 +58,7 @@ function AuthenticatedLayout() {
           <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-4 md:px-6 backdrop-blur">
             <SidebarTrigger className="md:hidden" />
             <div className="hidden md:block h-5 w-px bg-border" />
-            <span className="text-sm text-muted-foreground hidden md:block">leaveesy Console</span>
+            <span className="text-sm text-muted-foreground hidden md:block">LeaveFix Console</span>
           </header>
           <main className="flex-1">
             <Outlet />
@@ -70,7 +70,7 @@ function AuthenticatedLayout() {
                 <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
                 <Link to="/refund" className="hover:text-foreground transition-colors">Refund Policy</Link>
               </div>
-              <p>© 2026 leaveesy. All rights reserved.</p>
+              <p>© 2026 LeaveFix. All rights reserved.</p>
             </div>
           </footer>
         </div>

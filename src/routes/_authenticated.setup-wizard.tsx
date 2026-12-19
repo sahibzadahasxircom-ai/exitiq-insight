@@ -13,8 +13,8 @@ import { createCompanyFn, linkUserToCompanyFn } from "@/lib/company.server";
 export const Route = createFileRoute("/_authenticated/setup-wizard")({
   head: () => ({
     meta: [
-      { title: "Setup Wizard — leaveesy" },
-      { name: "description", content: "Connect leaveesy to your product" },
+      { title: "Setup Wizard — LeaveFix" },
+      { name: "description", content: "Connect LeaveFix to your product" },
     ],
   }),
   component: SetupWizard,
@@ -351,7 +351,7 @@ function SetupWizard() {
   const renderWelcome = () => (
     <div className="text-center space-y-6">
       <div>
-        <h1 className="text-2xl font-bold mb-3">Let's connect leaveesy to your product</h1>
+        <h1 className="text-2xl font-bold mb-3">Let's connect LeaveFix to your product</h1>
         <p className="text-muted-foreground">
           We'll ask a few quick questions to recommend the best integration. It takes less than a minute.
         </p>
@@ -621,7 +621,7 @@ function SetupWizard() {
       stripe: [
         "Click the Connect Stripe button below",
         "Sign in to your Stripe account",
-        "Authorize leaveesy to access your Stripe data",
+        "Authorize LeaveFix to access your Stripe data",
         "You'll be redirected back here automatically",
       ],
       widget: [
@@ -646,7 +646,7 @@ function SetupWizard() {
       api: [
         "Click Generate API Key below",
         "Copy the generated API key",
-        "Send a test event to leaveesy using the API",
+        "Send a test event to LeaveFix using the API",
         "Click Test Connection below",
       ],
     };
@@ -678,13 +678,13 @@ function SetupWizard() {
             <Label className="font-semibold">Installation Snippet</Label>
             <div className="relative">
               <div className="bg-muted p-4 rounded-lg text-sm font-mono break-all max-h-48 overflow-y-auto">
-                {`<!-- leaveesy Global Tracking Script Tag -->
+                {`<!-- LeaveFix Global Tracking Script Tag -->
 <script src="${getWidgetScriptUrl(profile?.company_id || fallbackCompanyId || 'YOUR_COMPANY_ID')}"></script>
 
 <script>
-  // Wait for leaveesy to be ready before attaching event listeners
+  // Wait for LeaveFix to be ready before attaching event listeners
   window.addEventListener('leaveesyReady', function() {
-    console.log('leaveesy is ready');
+    console.log('LeaveFix is ready');
     
     // Auto-detect buttons by text
     const buttons = document.querySelectorAll('button, a');
@@ -701,9 +701,9 @@ function SetupWizard() {
     });
   });
   
-  // Fallback: if leaveesy is already loaded, attach listeners immediately
+  // Fallback: if LeaveFix is already loaded, attach listeners immediately
   if (window.leaveesy) {
-    console.log('leaveesy already loaded');
+    console.log('LeaveFix already loaded');
     const buttons = document.querySelectorAll('button, a');
     buttons.forEach(function(btn) {
       const buttonText = btn.textContent?.trim().toLowerCase();
@@ -721,13 +721,13 @@ function SetupWizard() {
                 size="sm"
                 variant="ghost"
                 className="absolute top-2 right-2"
-                onClick={() => copyToClipboard(`<!-- leaveesy Global Tracking Script Tag -->
+                onClick={() => copyToClipboard(`<!-- LeaveFix Global Tracking Script Tag -->
 <script src="${getWidgetScriptUrl(profile?.company_id || fallbackCompanyId || 'YOUR_COMPANY_ID')}"></script>
 
 <script>
-  // Wait for leaveesy to be ready before attaching event listeners
+  // Wait for LeaveFix to be ready before attaching event listeners
   window.addEventListener('leaveesyReady', function() {
-    console.log('leaveesy is ready');
+    console.log('LeaveFix is ready');
     
     // Auto-detect buttons by text
     const buttons = document.querySelectorAll('button, a');
@@ -744,9 +744,9 @@ function SetupWizard() {
     });
   });
   
-  // Fallback: if leaveesy is already loaded, attach listeners immediately
+  // Fallback: if LeaveFix is already loaded, attach listeners immediately
   if (window.leaveesy) {
-    console.log('leaveesy already loaded');
+    console.log('LeaveFix already loaded');
     const buttons = document.querySelectorAll('button, a');
     buttons.forEach(function(btn) {
       const buttonText = btn.textContent?.trim().toLowerCase();
@@ -1020,13 +1020,13 @@ function SetupWizard() {
               <Label className="font-semibold">Step 2: Add JavaScript Widget for Sign Out / Delete Account</Label>
               <div className="relative">
                 <div className="bg-muted p-4 rounded-lg text-sm font-mono break-all max-h-48 overflow-y-auto">
-                  {`<!-- leaveesy Global Tracking Script Tag -->
+                  {`<!-- LeaveFix Global Tracking Script Tag -->
 <script src="${getWidgetScriptUrl(profile?.company_id || fallbackCompanyId || 'YOUR_COMPANY_ID')}"></script>
 
 <script>
-  // Wait for leaveesy to be ready before attaching event listeners
+  // Wait for LeaveFix to be ready before attaching event listeners
   window.addEventListener('leaveesyReady', function() {
-    console.log('leaveesy is ready');
+    console.log('LeaveFix is ready');
     
     // Auto-detect buttons by text
     const buttons = document.querySelectorAll('button, a');
@@ -1043,9 +1043,9 @@ function SetupWizard() {
     });
   });
   
-  // Fallback: if leaveesy is already loaded, attach listeners immediately
+  // Fallback: if LeaveFix is already loaded, attach listeners immediately
   if (window.leaveesy) {
-    console.log('leaveesy already loaded');
+    console.log('LeaveFix already loaded');
     const buttons = document.querySelectorAll('button, a');
     buttons.forEach(function(btn) {
       const buttonText = btn.textContent?.trim().toLowerCase();
@@ -1063,7 +1063,7 @@ function SetupWizard() {
                   size="sm"
                   variant="ghost"
                   className="absolute top-2 right-2"
-                  onClick={() => copyToClipboard(`<!-- leaveesy Global Tracking Script Tag -->
+                  onClick={() => copyToClipboard(`<!-- LeaveFix Global Tracking Script Tag -->
 <script src="${getWidgetScriptUrl(profile?.company_id || fallbackCompanyId || 'YOUR_COMPANY_ID')}"></script>
 
 <script>
@@ -1261,7 +1261,7 @@ function SetupWizard() {
       <div>
         <h2 className="text-xl font-bold mb-3">You're all set.</h2>
         <p className="text-muted-foreground">
-          Your integration is connected and leaveesy is ready to start collecting customer feedback automatically.
+          Your integration is connected and LeaveFix is ready to start collecting customer feedback automatically.
         </p>
       </div>
       

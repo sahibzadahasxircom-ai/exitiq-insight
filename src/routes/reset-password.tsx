@@ -10,7 +10,7 @@ const searchSchema = { access_token: "", refresh_token: "", type: "" };
 
 export const Route = createFileRoute("/reset-password")({
   validateSearch: searchSchema,
-  head: () => ({ meta: [{ title: "Set new password — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Set new password — LeaveFix" }] }),
   component: ResetPassword,
 });
 

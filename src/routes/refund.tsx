@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/refund")({
-  head: () => ({ meta: [{ title: "Refund Policy — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Refund Policy — LeaveFix" }] }),
   component: RefundPage,
 });
 
@@ -17,7 +17,7 @@ function RefundPage() {
           <section>
             <h2 className="text-xl font-semibold">1. Overview</h2>
             <p className="text-muted-foreground">
-              At leaveesy, we want you to be completely satisfied with our service. This refund policy 
+              At LeaveFix, we want you to be completely satisfied with our service. This refund policy 
               outlines the conditions under which refunds may be issued.
             </p>
           </section>

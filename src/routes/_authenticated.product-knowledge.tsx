@@ -26,7 +26,7 @@ import {
 } from "@/lib/whats-new.functions";
 
 export const Route = createFileRoute("/_authenticated/product-knowledge")({
-  head: () => ({ meta: [{ title: "Product Knowledge — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Product Knowledge — LeaveFix" }] }),
   component: ProductKnowledgePage,
 });
 

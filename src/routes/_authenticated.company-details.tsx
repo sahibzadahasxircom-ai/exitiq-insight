@@ -13,7 +13,7 @@ import { createCompanyFn, updateCompanyFn, linkUserToCompanyFn } from "@/lib/com
 export const Route = createFileRoute("/_authenticated/company-details")({
   head: () => ({
     meta: [
-      { title: "Company Details — leaveesy" },
+      { title: "Company Details — LeaveFix" },
       { name: "description", content: "Tell us about your company." },
     ],
   }),
@@ -126,7 +126,7 @@ function CompanyDetails() {
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold tracking-tight">Tell us about your business</h1>
           <p className="text-sm text-muted-foreground mt-2">
-            Help us personalize your leaveesy experience
+            Help us personalize your LeaveFix experience
           </p>
         </div>
 

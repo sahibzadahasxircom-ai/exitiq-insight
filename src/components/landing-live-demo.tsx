@@ -96,9 +96,9 @@ export function LandingLiveDemo() {
         setShowTextOverlay(true);
         await wait(4000);
 
-        // Phase 3: Add second line "leaveesy activates instantly when users sign out"
+        // Phase 3: Add second line "LeaveFix activates instantly when users sign out"
         setPhase("text2");
-        setCenterTextLines(["Your Users Cancel Subscription or Sign Out", "leaveesy activates instantly when users sign out"]);
+        setCenterTextLines(["Your Users Cancel Subscription or Sign Out", "LeaveFix activates instantly when users sign out"]);
         await wait(3000);
 
         // Sign out button turns red
@@ -110,7 +110,7 @@ export function LandingLiveDemo() {
         setShowForm(true);
         setCenterTextLines([]);
         setShowTextOverlay(false);
-        setOverlayText("leaveesy pre-form appears");
+        setOverlayText("LeaveFix pre-form appears");
         await wait(6000);
 
         // Phase 5: Interview
@@ -137,7 +137,7 @@ export function LandingLiveDemo() {
 
         // Phase 6: Flow Visualization
         setPhase("flow");
-        setOverlayText("Interviews flow through leaveesy extraction");
+        setOverlayText("Interviews flow through LeaveFix extraction");
         await wait(6000);
 
         // Phase 7: Zoom to Dashboard
@@ -283,7 +283,7 @@ export function LandingLiveDemo() {
               </button>
 
               <div className="mt-4 text-center text-xs text-slate-500">
-                Powered by leaveesy
+                Powered by LeaveFix
               </div>
             </div>
           </div>
@@ -296,7 +296,7 @@ export function LandingLiveDemo() {
               <div className="border-b border-slate-200 bg-white px-6 py-4">
                 <div className="flex items-center justify-between max-w-3xl mx-auto">
                   <div className="flex items-center gap-2">
-                    <img src="/leaveesy.png" alt="leaveesy" className="h-16 w-auto object-contain" />
+                    <img src="/leaveesy.png" alt="LeaveFix" className="h-16 w-auto object-contain" />
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
@@ -311,8 +311,8 @@ export function LandingLiveDemo() {
                     <div key={i} className={`flex items-start gap-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                       {msg.role === "ai" && (
                         <div className="flex flex-col items-center gap-1">
-                          <img src="/leaveesy.png" alt="leaveesy" className="h-14 w-auto object-contain" />
-                          <span className="text-[10px] text-slate-500">leaveesy</span>
+                          <img src="/leaveesy.png" alt="LeaveFix" className="h-14 w-auto object-contain" />
+                          <span className="text-[10px] text-slate-500">LeaveFix</span>
                         </div>
                       )}
                       <div className={`max-w-[60%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
@@ -335,8 +335,8 @@ export function LandingLiveDemo() {
                   {typing && (
                     <div className="flex items-start gap-2 justify-start">
                       <div className="flex flex-col items-center gap-1">
-                        <img src="/leaveesy.png" alt="leaveesy" className="h-14 w-auto object-contain" />
-                        <span className="text-[10px] text-slate-500">leaveesy</span>
+                        <img src="/leaveesy.png" alt="LeaveFix" className="h-14 w-auto object-contain" />
+                        <span className="text-[10px] text-slate-500">LeaveFix</span>
                       </div>
                       <div className="rounded-xl rounded-tl-md bg-white border border-slate-200 px-4 py-3">
                         <div className="flex items-center gap-1">
@@ -358,7 +358,7 @@ export function LandingLiveDemo() {
           <div className="absolute inset-0 bg-white flex items-center justify-center p-8">
             <div className="w-full max-w-7xl">
               <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold text-slate-900 mb-2">leaveesy Data Extraction</h2>
+                <h2 className="text-2xl font-bold text-slate-900 mb-2">LeaveFix Data Extraction</h2>
                 <p className="text-sm text-slate-500">Powered by high professional LLMs model</p>
               </div>
               
@@ -408,7 +408,7 @@ export function LandingLiveDemo() {
                   </div>
                   <div className="text-slate-900 font-bold text-xl mb-2">Data Extraction</div>
                   <div className="text-slate-500 text-sm mb-1">Trained LLM</div>
-                  <div className="text-slate-400 text-xs">leaveesy</div>
+                  <div className="text-slate-400 text-xs">LeaveFix</div>
                   <div className="flex gap-1 justify-center mt-4">
                     {[...Array(3)].map((_, i) => (
                       <div key={i} className="h-1.5 w-12 bg-slate-400 rounded animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />
@@ -459,7 +459,7 @@ export function LandingLiveDemo() {
             <div className="h-full flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between mb-4 px-2 shrink-0">
-                <img src="/leaveesy.png" alt="leaveesy" className="h-14 w-auto object-contain" />
+                <img src="/leaveesy.png" alt="LeaveFix" className="h-14 w-auto object-contain" />
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-slate-500">Last 30 days</span>
                   <div className="h-6 w-6 rounded-full bg-slate-300" />

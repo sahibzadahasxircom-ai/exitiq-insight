@@ -18,7 +18,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Overview — leaveesy" },
+      { title: "Overview — LeaveFix" },
       { name: "description", content: "Executive overview of user cancellations, churn drivers, and revenue at risk." },
     ],
   }),
@@ -942,7 +942,7 @@ function OnboardingModal({ open, onClose }: { open: boolean; onClose: () => void
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Welcome to Leaveesy</DialogTitle>
+          <DialogTitle>Welcome to LeaveFix</DialogTitle>
           <DialogDescription>
             Set up your workspace to start collecting user feedback.
           </DialogDescription>

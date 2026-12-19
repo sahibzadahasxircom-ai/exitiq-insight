@@ -13,7 +13,7 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/workspace")({
   head: () => ({
     meta: [
-      { title: "Workspace — leaveesy" },
+      { title: "Workspace — LeaveFix" },
       { name: "description", content: "Customize your workspace branding and templates." },
     ],
   }),

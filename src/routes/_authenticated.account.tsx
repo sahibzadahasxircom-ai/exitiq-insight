@@ -8,7 +8,7 @@ import { getCompanyUsage } from "@/lib/pricing.functions";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated/account")({
-  head: () => ({ meta: [{ title: "Account — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Account — LeaveFix" }] }),
   component: AccountPage,
 });
 

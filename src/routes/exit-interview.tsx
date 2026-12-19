@@ -25,11 +25,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/exit-interview")({
   head: () => ({
     meta: [
-      { title: "Live Demo — leaveesy" },
+      { title: "Live Demo — LeaveFix" },
       {
         name: "description",
         content:
-          "Watch leaveesy run a live cancellation interview and turn the conversation into churn intelligence in real time.",
+          "Watch LeaveFix run a live cancellation interview and turn the conversation into churn intelligence in real time.",
       },
     ],
   }),
@@ -409,7 +409,7 @@ function DemoPlayer() {
       <header className="border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/leaveesy.png" alt="leaveesy" className="h-32 w-auto object-contain" />
+            <img src="/leaveesy.png" alt="LeaveFix" className="h-32 w-auto object-contain" />
           </Link>
           <Link to="/">
             <Button variant="ghost" size="sm" className="gap-1.5">
@@ -465,7 +465,7 @@ function DemoPlayer() {
             <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               your-saas.com · Cancellation flow
             </p>
-            <p className="mt-0.5 text-sm font-medium">leaveesy widget — live conversation</p>
+            <p className="mt-0.5 text-sm font-medium">LeaveFix widget — live conversation</p>
           </div>
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-8">
             <div className="mx-auto max-w-2xl space-y-6">

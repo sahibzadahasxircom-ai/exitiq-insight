@@ -9,7 +9,7 @@ import { publicGetInterview, publicSendMessage, publicStartInterview, getCompany
 export const Route = createFileRoute("/interview/$sessionId")({
   head: () => ({
     meta: [
-      { title: "Conversation — leaveesy" },
+      { title: "Conversation — LeaveFix" },
       { name: "description", content: "A short AI-guided conversation." },
     ],
   }),

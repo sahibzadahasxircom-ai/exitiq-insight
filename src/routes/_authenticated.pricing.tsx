@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { getPricingPlans, getCompanySubscription, getPaddleConfig, getPaddleCustomerId, createPaddleCustomer } from "@/lib/pricing.functions";
 
 export const Route = createFileRoute("/_authenticated/pricing")({
-  head: () => ({ meta: [{ title: "Pricing — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Pricing — LeaveFix" }] }),
   component: PricingPage,
 });
 
@@ -267,7 +267,7 @@ function PricingPage() {
             </h3>
             <p className="text-slate-600">
               Yes, we offer a 14-day money-back guarantee. If you're not satisfied with
-              leaveesy, contact us within 14 days for a full refund.
+              LeaveFix, contact us within 14 days for a full refund.
             </p>
           </div>
           <div className="bg-white rounded-xl border border-slate-200 p-6">
@@ -275,7 +275,7 @@ function PricingPage() {
               Is there a free trial?
             </h3>
             <p className="text-slate-600">
-              Yes, our Free plan allows you to try leaveesy with 5 interviews per month at
+              Yes, our Free plan allows you to try LeaveFix with 5 interviews per month at
               no cost. You can upgrade to a paid plan whenever you're ready.
             </p>
           </div>

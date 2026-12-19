@@ -12,7 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 export const Route = createFileRoute("/pre-form/$sessionId")({
   head: () => ({
     meta: [
-      { title: "Exit Interview — leaveesy" },
+      { title: "Exit Interview — LeaveFix" },
       { name: "description", content: "Tell us why you're leaving" },
     ],
   }),

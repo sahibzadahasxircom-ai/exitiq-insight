@@ -6,7 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getInterviewSession, getInterviewMessages } from "@/lib/interview.functions";
 
 export const Route = createFileRoute("/_authenticated/interviews/$id")({
-  head: ({ params }) => ({ meta: [{ title: `Interview ${params.id} — leaveesy` }] }),
+  head: ({ params }) => ({ meta: [{ title: `Interview ${params.id} — LeaveFix` }] }),
   component: InterviewAnalysis,
   notFoundComponent: () => (
     <div className="mx-auto max-w-2xl px-6 py-16 text-center text-sm text-slate-500">
@@ -109,7 +109,7 @@ function InterviewAnalysis() {
                   }`}
                 >
                   <p className="text-xs font-medium mb-1 md:mb-2">
-                    {message.role === 'user' ? 'Customer' : 'leaveesy'}
+                    {message.role === 'user' ? 'Customer' : 'LeaveFix'}
                   </p>
                   <p className="text-sm leading-relaxed">
                     {message.message_content}

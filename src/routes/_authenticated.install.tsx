@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { getWidgetScriptUrl, getWebhookUrl } from "@/lib/config";
 
 export const Route = createFileRoute("/_authenticated/install")({
-  head: () => ({ meta: [{ title: "Install — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Install — LeaveFix" }] }),
   component: InstallPage,
 });
 
@@ -16,14 +16,14 @@ function InstallPage() {
   const workspaceKey = company?.id ? `wk_${company.id.slice(0, 18)}` : "wk_••••••••••••••••";
   const webhookUrl = getWebhookUrl(company?.id ?? "your-workspace");
 
-  const snippet = `<!-- leaveesy Global Tracking Script Tag -->
+  const snippet = `<!-- LeaveFix Global Tracking Script Tag -->
 <script src="${getWidgetScriptUrl(company?.id ?? "your-company-id")}"></script>
 <script>
-  // Wait for leaveesy to be ready before attaching event listeners
+  // Wait for LeaveFix to be ready before attaching event listeners
   window.addEventListener('leaveesyReady', function() {
-    console.log('leaveesy is ready');
+    console.log('LeaveFix is ready');
 
-    const signoutBtn = document.querySelector('[data-leaveesy="signout"]') || document.getElementById('signout-btn');
+    const signoutBtn = document.querySelector('[data-LeaveFix="signout"]') || document.getElementById('signout-btn');
     if (signoutBtn) {
       signoutBtn.addEventListener('click', function(e) {
         if (window.leaveesy) {
@@ -34,10 +34,10 @@ function InstallPage() {
     }
   });
 
-  // Fallback: if leaveesy is already loaded, attach listeners immediately
+  // Fallback: if LeaveFix is already loaded, attach listeners immediately
   if (window.leaveesy) {
-    console.log('leaveesy already loaded');
-    const signoutBtn = document.querySelector('[data-leaveesy="signout"]') || document.getElementById('signout-btn');
+    console.log('LeaveFix already loaded');
+    const signoutBtn = document.querySelector('[data-LeaveFix="signout"]') || document.getElementById('signout-btn');
     if (signoutBtn) {
       signoutBtn.addEventListener('click', function(e) {
         console.log('Tracking SignOut event');
@@ -50,9 +50,9 @@ function InstallPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-6 py-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Install leaveesy</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Install LeaveFix</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Install once. leaveesy activates automatically whenever a customer tries to cancel.
+          Install once. LeaveFix activates automatically whenever a customer tries to cancel.
         </p>
       </div>
 
@@ -110,7 +110,7 @@ function InstallPage() {
           <ShieldCheck className="mt-0.5 h-4 w-4 text-muted-foreground" />
           <div className="text-xs text-muted-foreground">
             All customer responses are encrypted at rest and never used to train external models.
-            leaveesy is SOC 2 Type II and GDPR compliant.
+            LeaveFix is SOC 2 Type II and GDPR compliant.
           </div>
         </div>
       </div>

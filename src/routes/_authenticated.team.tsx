@@ -14,7 +14,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/team")({
-  head: () => ({ meta: [{ title: "Team — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Team — LeaveFix" }] }),
   component: TeamPage,
 });
 

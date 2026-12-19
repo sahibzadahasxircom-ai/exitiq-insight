@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { getCompanyUsage, getCompanySubscription, getPricingPlans } from "@/lib/pricing.functions";
 
 export const Route = createFileRoute("/_authenticated/usage")({
-  head: () => ({ meta: [{ title: "Usage — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Usage — LeaveFix" }] }),
   component: UsagePage,
 });
 

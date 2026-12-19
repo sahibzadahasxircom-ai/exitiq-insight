@@ -3,7 +3,7 @@ import { Swords, ArrowRight, ArrowUpRight, ArrowDownRight, Minus, Lightbulb } fr
 import { COMPETITORS, formatMoney } from "@/lib/mock-intelligence";
 
 export const Route = createFileRoute("/_authenticated/competitors")({
-  head: () => ({ meta: [{ title: "Competitor Intelligence — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Competitor Intelligence — LeaveFix" }] }),
   component: Competitors,
 });
 

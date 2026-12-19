@@ -500,15 +500,15 @@ export const PreLanding: React.FC = () => {
 
         {/* Meet LeaveFix Section */}
         <section
-          aria-label="Meet leaveesy"
+          aria-label="Meet LeaveFix"
           className="w-full max-w-4xl mx-auto mt-10 sm:mt-12 flex flex-col items-center"
         >
           <h2 className="font-display font-bold text-slate-950 tracking-tight leading-none inline-flex items-center justify-center gap-2.5 sm:gap-3.5 text-[30px] sm:text-[44px]">
             <span className="-translate-y-[2px] sm:-translate-y-[3px]">Meet</span>
             <span className="inline-flex items-center justify-center h-[40px] sm:h-[54px] overflow-hidden">
               <img
-                src="/leaveesy.png"
-                alt="leaveesy"
+                src="/leavefix.png"
+                alt="LeaveFix"
                 referrerPolicy="no-referrer"
                 className="w-[152px] h-[152px] sm:w-[220px] sm:h-[220px] max-w-none object-contain mix-blend-multiply select-none translate-y-[10px] sm:translate-y-[14px]"
               />

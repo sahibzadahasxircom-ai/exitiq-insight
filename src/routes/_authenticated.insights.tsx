@@ -13,7 +13,7 @@ import {
 } from "@/lib/mock-intelligence";
 
 export const Route = createFileRoute("/_authenticated/insights")({
-  head: () => ({ meta: [{ title: "AI Intelligence Center — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "AI Intelligence Center — LeaveFix" }] }),
   component: IntelligenceCenter,
 });
 

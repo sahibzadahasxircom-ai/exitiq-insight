@@ -4,13 +4,13 @@ import { PreLanding } from "@/components/landing/PreLanding";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "leaveesy — Stop Guessing Why Users Leave" },
+      { title: "LeaveFix — Stop Guessing Why Users Leave" },
       {
         name: "description",
         content:
           "Manual exit emails get ignored. Checkbox surveys get fake clicks. You lose hours of work—and still have no clue why your revenue is leaking.",
       },
-      { property: "og:title", content: "leaveesy — Stop Guessing Why Users Leave" },
+      { property: "og:title", content: "LeaveFix — Stop Guessing Why Users Leave" },
       {
         property: "og:description",
         content:

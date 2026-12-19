@@ -35,8 +35,8 @@ interface IntegrationData {
 export const Route = createFileRoute("/_authenticated/integrations")({
   head: () => ({
     meta: [
-      { title: "Integrations — leaveesy" },
-      { name: "description", content: "Manage your leaveesy integrations." },
+      { title: "Integrations — LeaveFix" },
+      { name: "description", content: "Manage your LeaveFix integrations." },
     ],
   }),
   component: Integrations,
@@ -283,7 +283,7 @@ function Integrations() {
   const handleViewSnippet = (integration: IntegrationData) => {
     if (integration.integration_type === "javascript") {
       const companyId = integration.company_id;
-      const snippet = `<!-- leaveesy Widget Script -->
+      const snippet = `<!-- LeaveFix Widget Script -->
 <script src="${getWidgetScriptUrl(companyId)}"></script>
 
 <script>

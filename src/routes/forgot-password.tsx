@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/forgot-password")({
-  head: () => ({ meta: [{ title: "Reset password — leaveesy" }] }),
+  head: () => ({ meta: [{ title: "Reset password — LeaveFix" }] }),
   component: ForgotPassword,
 });
 

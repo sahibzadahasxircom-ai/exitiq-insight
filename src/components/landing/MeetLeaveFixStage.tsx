@@ -3,11 +3,11 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate } from '@tanstack/react-router';
 import { ArrowRight, Check, Send, X } from 'lucide-react';
 
-const LOGO_SRC = '/leaveesy.png';
-const avatarOneImg = '/assets/avatars/avatar-1.svg';
-const avatarTwoImg = '/assets/avatars/avatar-2.svg';
-const avatarThreeImg = '/assets/avatars/avatar-3.svg';
-const avatarFourImg = '/assets/avatars/avatar-4.svg';
+const LOGO_SRC = '/leavefix.png';
+const avatarOneImg = '/assets/avatars/avatar-1.jpg';
+const avatarTwoImg = '/assets/avatars/avatar-2.jpg';
+const avatarThreeImg = '/assets/avatars/avatar-3.jpg';
+const avatarFourImg = '/assets/avatars/avatar-4.jpg';
 
 const EXTRACTION_PROFILES = [
   { cy: 22, src: avatarOneImg, name: 'Alex' },
@@ -647,7 +647,7 @@ export const MeetLeaveFixStage: React.FC = () => {
         <div className="h-[46px] sm:h-[58px] overflow-hidden flex items-center justify-center">
           <img
             src={LOGO_SRC}
-            alt="leaveesy"
+            alt="LeaveFix"
             referrerPolicy="no-referrer"
             className="w-[172px] h-[172px] sm:w-[228px] sm:h-[228px] max-w-none object-contain mix-blend-multiply select-none translate-y-[11px] sm:translate-y-[15px]"
           />
@@ -1066,7 +1066,7 @@ export const MeetLeaveFixStage: React.FC = () => {
           <div className="h-[34px] sm:h-[42px] overflow-hidden flex items-center justify-center">
             <img
               src={LOGO_SRC}
-              alt="leaveesy"
+              alt="LeaveFix"
               referrerPolicy="no-referrer"
               className="w-[126px] h-[126px] sm:w-[162px] sm:h-[162px] max-w-none object-contain mix-blend-multiply select-none translate-y-[8px] sm:translate-y-[10px]"
             />
@@ -1241,7 +1241,7 @@ export const MeetLeaveFixStage: React.FC = () => {
       {/* STEP 8: Final Hook & Free 20 Interviews CTA                           */}
       {/* ===================================================================== */}
       <motion.section
-        aria-label="Get started with leaveesy"
+        aria-label="Get started with LeaveFix"
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.25 }}
