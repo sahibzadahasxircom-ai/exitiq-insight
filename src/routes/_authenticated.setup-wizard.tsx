@@ -901,13 +901,9 @@ function SetupWizard() {
 
                 setLoading(true);
 
-                // Check if we've received an event
-                const { data: company } = await supabase
-                  .from("companies")
-                  .select("integration_status, last_event_at")
-                  .eq("id", companyId)
-                  .single();
-
+                // Check if THIS channel received an event — the
+                // companies-level status is channel-agnostic and would let
+                // events from the other integration falsely verify this one
                 const { data: intRow } = await supabase
                   .from("integrations")
                   .select("last_event_at, status")
@@ -917,7 +913,7 @@ function SetupWizard() {
 
                 const verified = intRow
                   ? (Boolean(intRow.last_event_at) || intRow.status === "connected")
-                  : (company?.integration_status === "listening_for_events" || company?.integration_status === "connected");
+                  : false;
 
                 if (verified) {
                   // Use upsert to handle both insert and update
@@ -1054,13 +1050,9 @@ function SetupWizard() {
 
                 setLoading(true);
 
-                // Check if we've received an event
-                const { data: company } = await supabase
-                  .from("companies")
-                  .select("integration_status, last_event_at")
-                  .eq("id", companyId)
-                  .single();
-
+                // Check if THIS channel received an event — the
+                // companies-level status is channel-agnostic and would let
+                // events from the other integration falsely verify this one
                 const { data: intRow } = await supabase
                   .from("integrations")
                   .select("last_event_at, status")
@@ -1070,7 +1062,7 @@ function SetupWizard() {
 
                 const verified = intRow
                   ? (Boolean(intRow.last_event_at) || intRow.status === "connected")
-                  : (company?.integration_status === "listening_for_events" || company?.integration_status === "connected");
+                  : false;
 
                 if (verified) {
                   // Use upsert to handle both insert and update
@@ -1307,22 +1299,14 @@ function SetupWizard() {
 
                 setLoading(true);
 
-                // Check if we've received events on both channels
-                const { data: company } = await supabase
-                  .from("companies")
-                  .select("integration_status, last_event_at")
-                  .eq("id", companyId)
-                  .single();
-
+                // Check if we've received events on both channels — each
+                // channel must prove itself with its own integrations row
                 const [jsResult, whResult] = await Promise.all([
                   supabase.from("integrations").select("last_event_at, status").eq("company_id", companyId).eq("integration_type", "javascript").maybeSingle(),
                   supabase.from("integrations").select("last_event_at, status").eq("company_id", companyId).eq("integration_type", "webhook").maybeSingle(),
                 ]);
                 const jsRow = jsResult.data;
                 const whRow = whResult.data;
-                // Each channel must prove itself with its own integrations row —
-                // companies.integration_status is channel-agnostic and would let
-                // JavaScript events falsely verify the webhook (and vice versa)
                 const jsOk = jsRow ? (Boolean(jsRow.last_event_at) || jsRow.status === "connected") : false;
                 const whOk = whRow ? (Boolean(whRow.last_event_at) || whRow.status === "connected") : false;
 
