@@ -32,6 +32,7 @@ function SetupWizard() {
   const [widgetDomain, setWidgetDomain] = useState("");
   const [fallbackCompanyId, setFallbackCompanyId] = useState<string | null>(null);
   const [customButtonName, setCustomButtonName] = useState("");
+  const [configureType, setConfigureType] = useState<"javascript" | "webhook" | null>(null);
   const [answers, setAnswers] = useState({
     productType: "",
     exitMethod: "",
@@ -180,6 +181,8 @@ function SetupWizard() {
   useEffect(() => {
     const configureIntegration = sessionStorage.getItem('configureIntegration');
     if (configureIntegration && profile?.company_id) {
+      // Scope the wizard questions to the chosen integration type
+      setConfigureType(configureIntegration === 'webhook' ? 'webhook' : 'javascript');
       // Skip welcome and go to product-type, but let user answer questions
       setStep("product-type");
       // Clear the sessionStorage
@@ -237,7 +240,32 @@ function SetupWizard() {
     { id: "none", label: "None (Custom Backend)" },
   ];
 
+  const billingPlatformLabel = () => {
+    const label = billingPlatforms.find((p) => p.id === answers.billingPlatform)?.label;
+    return label && answers.billingPlatform !== 'none' ? label : 'billing platform or custom backend';
+  };
+
   const getRecommendation = () => {
+    // When configuring a specific integration, scope the recommendation to it.
+    // Billing platforms (Stripe/Paddle/etc.) only apply to webhooks — the
+    // JavaScript Widget tracks button clicks on your site with any backend.
+    if (configureType === 'javascript') {
+      return {
+        type: "widget",
+        title: "Connect JavaScript Widget",
+        description: "We recommend the JavaScript Widget to track button clicks on your website. It works with any billing provider or custom backend.",
+        buttonText: "Connect JavaScript Widget",
+      };
+    }
+    if (configureType === 'webhook') {
+      return {
+        type: "webhook",
+        title: "Configure Webhook",
+        description: `Add this webhook URL to ${billingPlatformLabel()} to detect cancellations and account events automatically.`,
+        buttonText: "Configure Webhook",
+      };
+    }
+
     // All events with billing platform - use both webhook (for cancel) + widget (for sign out/delete)
     if (answers.exitMethod === "all" && answers.billingPlatform !== "none") {
       return {
@@ -408,7 +436,7 @@ function SetupWizard() {
         <p className="text-sm text-muted-foreground">This helps us recommend the right integration</p>
       </div>
       <div className="grid grid-cols-1 gap-3">
-        {exitMethods.map((method) => (
+        {(configureType === 'webhook' ? exitMethods.filter((m) => m.id !== 'sign-out') : exitMethods).map((method) => (
           <button
             key={method.id}
             onClick={() => setAnswers({ ...answers, exitMethod: method.id })}
@@ -428,8 +456,11 @@ function SetupWizard() {
         </Button>
         <Button
           onClick={() => {
-            // If cancel subscription or all (which includes cancel), ask about billing platform
-            if (answers.exitMethod === "cancel-subscription" || answers.exitMethod === "all") {
+            // Billing platforms only apply to webhooks — the JS widget
+            // tracks button clicks regardless of the billing provider
+            if (configureType === 'javascript') {
+              setStep("button-name");
+            } else if (configureType === 'webhook' || answers.exitMethod === "cancel-subscription" || answers.exitMethod === "all") {
               setStep("billing-platform");
             } else {
               setStep("button-name");
@@ -470,8 +501,11 @@ function SetupWizard() {
         </Button>
         <Button
           onClick={() => {
-            // Always go to button name selection for "All" or if not using billing platform
-            if (answers.exitMethod === "all" || answers.billingPlatform === "none") {
+            // Webhook setup always goes to the recommendation — button names
+            // are only relevant to the JavaScript Widget
+            if (configureType === 'webhook') {
+              setStep("recommendation");
+            } else if (answers.exitMethod === "all" || answers.billingPlatform === "none") {
               setStep("button-name");
             } else {
               setStep("recommendation");
@@ -570,7 +604,7 @@ function SetupWizard() {
       <div className="flex justify-between">
         <Button variant="outline" onClick={() => {
           // Go back to billing-platform if we came from there, otherwise go to exit-method
-          if (answers.exitMethod === "all" || answers.exitMethod === "cancel-subscription") {
+          if (configureType !== 'javascript' && (answers.exitMethod === "all" || answers.exitMethod === "cancel-subscription")) {
             setStep("billing-platform");
           } else {
             setStep("exit-method");
@@ -916,15 +950,15 @@ function SetupWizard() {
             {!profile?.company_id && !fallbackCompanyId && (
               <p className="text-xs text-red-500">Warning: No company ID found. Please refresh the page or contact support.</p>
             )}
-            <p className="text-xs text-muted-foreground">Add this webhook URL to your {answers.billingPlatform} account's webhook settings. Select cancellation events.</p>
+            <p className="text-xs text-muted-foreground">Add this webhook URL to your {billingPlatformLabel()} webhook settings. Select cancellation events.</p>
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <h4 className="font-semibold text-blue-900 mb-2">How to Verify Your Webhook</h4>
               <ol className="text-sm text-blue-800 space-y-2 list-decimal list-inside">
                 <li>Copy the webhook URL above</li>
-                <li>Go to your {answers.billingPlatform} dashboard</li>
+                <li>Go to your {billingPlatformLabel()} dashboard</li>
                 <li>Add the webhook URL to your webhook settings</li>
                 <li>Select "customer.subscription.deleted" or similar cancellation events</li>
-                <li>Test by cancelling a subscription or sending a test event from {answers.billingPlatform}</li>
+                <li>Test by cancelling a subscription or sending a test event from {billingPlatformLabel()}</li>
                 <li>Come back here and click <strong>"Check Status"</strong> to verify</li>
               </ol>
             </div>
@@ -1067,7 +1101,7 @@ function SetupWizard() {
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">Add this webhook URL to your {answers.billingPlatform} account for subscription cancellation events.</p>
+              <p className="text-xs text-muted-foreground">Add this webhook URL to your {billingPlatformLabel()} webhook settings for subscription cancellation events.</p>
             </div>
             
             <div className="space-y-3">
@@ -1156,7 +1190,7 @@ function SetupWizard() {
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <h4 className="font-semibold text-blue-900 mb-2">How to Verify Both Integrations</h4>
               <ol className="text-sm text-blue-800 space-y-2 list-decimal list-inside">
-                <li><strong>Webhook:</strong> Add the webhook URL to your {answers.billingPlatform} dashboard and test a cancellation event</li>
+                <li><strong>Webhook:</strong> Add the webhook URL to your {billingPlatformLabel()} dashboard and test a cancellation event</li>
                 <li><strong>Widget:</strong> Copy the snippet above and paste it into your website's &lt;head&gt; section</li>
                 <li>Save and publish your website changes</li>
                 <li>Go to your website and click the button: <strong>"{answers.buttonName || "Sign Out"}"</strong></li>
