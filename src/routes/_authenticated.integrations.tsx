@@ -124,18 +124,23 @@ function Integrations() {
       // - not_connected: setup was never completed for this type
       // - waiting_for_verification: setup done, but no event received yet
       // - listening_for_events: setup done AND a real event was received
+      const isBothSetup = company.integration_config?.useWidgetAlso === true;
       const integrationTypes = ['javascript', 'webhook'];
       const integrationList: IntegrationData[] = integrationTypes.map((type) => {
         const row = rowByType[type];
-        // Configured if setup was completed for this type OR an integrations
-        // row exists (created by Start Verification or by a received event)
+        // Configured if an integrations row exists (Start Verification or a
+        // received event on this channel) or setup was completed for this type
         const isConfigured = Boolean(row) || (company.setup_completed && company.integration_type === type);
-        // Real verification: an actual event must have been received on this channel.
-        // Accept per-type last_event_at or a connected status; fall back to
-        // companies.last_event_at only when no per-type row exists yet
+        // Verification must come from THIS channel: per-type last_event_at or
+        // a connected status on its own integrations row. companies.last_event_at
+        // is channel-agnostic, so it is only a legacy fallback for the single
+        // configured channel — never for "both" setups or the other channel.
+        const canUseCompanyFallback = !row
+          && company.integration_type === type
+          && !(isBothSetup && type === "webhook");
         const hasEvent = row
           ? (Boolean(row.last_event_at) || row.status === "connected")
-          : (isConfigured && Boolean(company.last_event_at));
+          : (isConfigured && canUseCompanyFallback && Boolean(company.last_event_at));
         const status = !isConfigured
           ? "not_connected"
           : hasEvent

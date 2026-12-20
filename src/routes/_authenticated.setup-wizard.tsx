@@ -1239,9 +1239,11 @@ function SetupWizard() {
                 ]);
                 const jsRow = jsResult.data;
                 const whRow = whResult.data;
-                const legacyOk = company?.integration_status === "listening_for_events" || company?.integration_status === "connected";
-                const jsOk = jsRow ? (Boolean(jsRow.last_event_at) || jsRow.status === "connected") : legacyOk;
-                const whOk = whRow ? (Boolean(whRow.last_event_at) || whRow.status === "connected") : legacyOk;
+                // Each channel must prove itself with its own integrations row —
+                // companies.integration_status is channel-agnostic and would let
+                // JavaScript events falsely verify the webhook (and vice versa)
+                const jsOk = jsRow ? (Boolean(jsRow.last_event_at) || jsRow.status === "connected") : false;
+                const whOk = whRow ? (Boolean(whRow.last_event_at) || whRow.status === "connected") : false;
 
                 if (jsOk && whOk) {
                   // Use upsert for both integrations
