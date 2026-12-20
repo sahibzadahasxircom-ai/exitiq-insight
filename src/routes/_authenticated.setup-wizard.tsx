@@ -911,9 +911,9 @@ function SetupWizard() {
                   .eq("integration_type", "javascript")
                   .maybeSingle();
 
-                const verified = intRow
-                  ? (Boolean(intRow.last_event_at) || intRow.status === "connected")
-                  : false;
+                // Only a recorded event proves this channel — a bare
+                // "connected" status can be stale from a previous setup
+                const verified = Boolean(intRow?.last_event_at);
 
                 if (verified) {
                   // Use upsert to handle both insert and update
@@ -1060,9 +1060,9 @@ function SetupWizard() {
                   .eq("integration_type", "webhook")
                   .maybeSingle();
 
-                const verified = intRow
-                  ? (Boolean(intRow.last_event_at) || intRow.status === "connected")
-                  : false;
+                // Only a recorded event proves this channel — a bare
+                // "connected" status can be stale from a previous setup
+                const verified = Boolean(intRow?.last_event_at);
 
                 if (verified) {
                   // Use upsert to handle both insert and update
@@ -1307,8 +1307,10 @@ function SetupWizard() {
                 ]);
                 const jsRow = jsResult.data;
                 const whRow = whResult.data;
-                const jsOk = jsRow ? (Boolean(jsRow.last_event_at) || jsRow.status === "connected") : false;
-                const whOk = whRow ? (Boolean(whRow.last_event_at) || whRow.status === "connected") : false;
+                // Only a recorded event proves each channel — a bare
+                // "connected" status can be stale from a previous setup
+                const jsOk = Boolean(jsRow?.last_event_at);
+                const whOk = Boolean(whRow?.last_event_at);
 
                 // Custom-backend setups may implement only one channel —
                 // billing-platform "both" setups require both to verify
