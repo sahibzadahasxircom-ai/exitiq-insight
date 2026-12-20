@@ -799,6 +799,18 @@ function SetupWizard() {
                   toast.error("Failed to start verification");
                   console.error(error);
                 } else {
+                  // Reset the per-type event marker so verification requires a fresh event
+                  await supabase
+                    .from("integrations")
+                    .upsert({
+                      company_id: companyId,
+                      integration_type: "javascript",
+                      status: "pending",
+                      integration_status: "waiting_for_verification",
+                      last_event_at: null,
+                    }, {
+                      onConflict: "company_id,integration_type",
+                    });
                   toast.success("Verification started. We're waiting for your first event.");
                 }
 
@@ -828,7 +840,18 @@ function SetupWizard() {
                   .eq("id", companyId)
                   .single();
 
-                if (company?.integration_status === "listening_for_events" || company?.integration_status === "connected") {
+                const { data: intRow } = await supabase
+                  .from("integrations")
+                  .select("last_event_at, status")
+                  .eq("company_id", companyId)
+                  .eq("integration_type", "javascript")
+                  .maybeSingle();
+
+                const verified = intRow
+                  ? (Boolean(intRow.last_event_at) || intRow.status === "connected")
+                  : (company?.integration_status === "listening_for_events" || company?.integration_status === "connected");
+
+                if (verified) {
                   // Use upsert to handle both insert and update
                   const { error } = await supabase
                     .from("integrations")
@@ -925,6 +948,18 @@ function SetupWizard() {
                   toast.error("Failed to start verification");
                   console.error(error);
                 } else {
+                  // Reset the per-type event marker so verification requires a fresh event
+                  await supabase
+                    .from("integrations")
+                    .upsert({
+                      company_id: companyId,
+                      integration_type: "webhook",
+                      status: "pending",
+                      integration_status: "waiting_for_verification",
+                      last_event_at: null,
+                    }, {
+                      onConflict: "company_id,integration_type",
+                    });
                   toast.success("Verification started. We're waiting for your first webhook event.");
                 }
 
@@ -954,7 +989,18 @@ function SetupWizard() {
                   .eq("id", companyId)
                   .single();
 
-                if (company?.integration_status === "listening_for_events" || company?.integration_status === "connected") {
+                const { data: intRow } = await supabase
+                  .from("integrations")
+                  .select("last_event_at, status")
+                  .eq("company_id", companyId)
+                  .eq("integration_type", "webhook")
+                  .maybeSingle();
+
+                const verified = intRow
+                  ? (Boolean(intRow.last_event_at) || intRow.status === "connected")
+                  : (company?.integration_status === "listening_for_events" || company?.integration_status === "connected");
+
+                if (verified) {
                   // Use upsert to handle both insert and update
                   const { error } = await supabase
                     .from("integrations")
@@ -1133,6 +1179,23 @@ function SetupWizard() {
                   toast.error("Failed to start verification");
                   console.error(error);
                 } else {
+                  // Reset the per-type event markers so verification requires fresh events
+                  await Promise.all([
+                    supabase.from("integrations").upsert({
+                      company_id: companyId,
+                      integration_type: "javascript",
+                      status: "pending",
+                      integration_status: "waiting_for_verification",
+                      last_event_at: null,
+                    }, { onConflict: "company_id,integration_type" }),
+                    supabase.from("integrations").upsert({
+                      company_id: companyId,
+                      integration_type: "webhook",
+                      status: "pending",
+                      integration_status: "waiting_for_verification",
+                      last_event_at: null,
+                    }, { onConflict: "company_id,integration_type" }),
+                  ]);
                   toast.success("Verification started. We're waiting for your first events.");
                 }
 
@@ -1155,14 +1218,24 @@ function SetupWizard() {
 
                 setLoading(true);
 
-                // Check if we've received events
+                // Check if we've received events on both channels
                 const { data: company } = await supabase
                   .from("companies")
                   .select("integration_status, last_event_at")
                   .eq("id", companyId)
                   .single();
 
-                if (company?.integration_status === "listening_for_events" || company?.integration_status === "connected") {
+                const [jsResult, whResult] = await Promise.all([
+                  supabase.from("integrations").select("last_event_at, status").eq("company_id", companyId).eq("integration_type", "javascript").maybeSingle(),
+                  supabase.from("integrations").select("last_event_at, status").eq("company_id", companyId).eq("integration_type", "webhook").maybeSingle(),
+                ]);
+                const jsRow = jsResult.data;
+                const whRow = whResult.data;
+                const legacyOk = company?.integration_status === "listening_for_events" || company?.integration_status === "connected";
+                const jsOk = jsRow ? (Boolean(jsRow.last_event_at) || jsRow.status === "connected") : legacyOk;
+                const whOk = whRow ? (Boolean(whRow.last_event_at) || whRow.status === "connected") : legacyOk;
+
+                if (jsOk && whOk) {
                   // Use upsert for both integrations
                   await supabase
                     .from("integrations")

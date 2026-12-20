@@ -54,6 +54,7 @@ function Integrations() {
   const [snippetContent, setSnippetContent] = useState<string>("");
   const [connectingIntegration, setConnectingIntegration] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(false);
 
   useEffect(() => {
     loadIntegrations();
@@ -68,13 +69,13 @@ function Integrations() {
     }
   }, []);
 
-  const loadIntegrations = async () => {
+  const loadIntegrations = async (): Promise<IntegrationData[] | null> => {
     setLoading(true);
     try {
       const { data: profile } = await supabase.auth.getUser();
       if (!profile?.user?.id) {
         console.error("No user found");
-        return;
+        return null;
       }
 
       // Get company_id from profiles table (similar to setup wizard)
@@ -87,7 +88,7 @@ function Integrations() {
       if (profileError || !profileData?.company_id) {
         console.error("No company_id found in profile:", profileError);
         setLoading(false);
-        return;
+        return null;
       }
 
       const companyId = profileData.company_id;
@@ -103,25 +104,48 @@ function Integrations() {
       if (companyError) {
         console.error("Failed to load company:", companyError);
         setLoading(false);
-        return;
+        return null;
       }
 
       setCompany(company);
 
-      // Determine integration status from companies table instead of integrations table
-      // Use integration_type and setup_completed from companies to determine connection status
+      // Load per-type integration rows to check for real received events
+      const { data: integrationRows } = await supabase
+        .from("integrations")
+        .select("integration_type, last_event_at, status")
+        .eq("company_id", companyId);
+
+      const rowByType: Record<string, { last_event_at: string | null; status: string }> = {};
+      (integrationRows || []).forEach((row: any) => {
+        rowByType[row.integration_type] = row;
+      });
+
+      // Determine integration status from real event data:
+      // - not_connected: setup was never completed for this type
+      // - waiting_for_verification: setup done, but no event received yet
+      // - listening_for_events: setup done AND a real event was received
       const integrationTypes = ['javascript', 'webhook'];
       const integrationList: IntegrationData[] = integrationTypes.map((type) => {
         const isSetupComplete = company.setup_completed && company.integration_type === type;
-        const lastEventAt = company.last_event_at || null;
+        const row = rowByType[type];
+        // Prefer the per-type integrations.last_event_at / connected status;
+        // fall back to companies.last_event_at only when no per-type row exists yet
+        const hasEvent = row
+          ? (Boolean(row.last_event_at) || row.status === "connected")
+          : Boolean(company.last_event_at);
+        const status = !isSetupComplete
+          ? "not_connected"
+          : hasEvent
+            ? "listening_for_events"
+            : "waiting_for_verification";
         
         return {
           id: `${type}-${companyId}`, // Generate a virtual ID
           integration_type: type as "javascript" | "webhook",
-          status: isSetupComplete ? "listening_for_events" : "not_connected",
+          status: status as IntegrationData["status"],
           config: company,
           connected_at: company.created_at,
-          last_event_at: lastEventAt,
+          last_event_at: row?.last_event_at || company.last_event_at || null,
           last_error: null,
           created_at: company.created_at,
           updated_at: company.updated_at,
@@ -130,8 +154,10 @@ function Integrations() {
       });
 
       setIntegrations(integrationList);
+      return integrationList;
     } catch (error) {
       console.error("Error loading integrations:", error);
+      return null;
     } finally {
       setLoading(false);
     }
@@ -180,8 +206,8 @@ function Integrations() {
       case "waiting_for_verification":
         return (
           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">
-            <RefreshCw className="h-3 w-3 mr-1 animate-spin" />
-            Waiting for connection...
+            <RefreshCw className="h-3 w-3 mr-1" />
+            Waiting for first event
           </span>
         );
       case "not_connected":
@@ -255,7 +281,20 @@ function Integrations() {
 
       if (error) throw error;
 
-      toast.success("Integration configured successfully");
+      // Reset the per-type event marker so verification requires a fresh event
+      await supabase
+        .from("integrations")
+        .upsert({
+          company_id: companyId,
+          integration_type: type,
+          status: "pending",
+          integration_status: "waiting_for_verification",
+          last_event_at: null,
+        }, {
+          onConflict: "company_id,integration_type",
+        });
+
+      toast.success("Verification started. We're waiting for your first event.");
       loadIntegrations();
       setShowSnippetModal(false);
       setConnectingIntegration(null);
@@ -270,13 +309,25 @@ function Integrations() {
   const handleCheckStatus = async () => {
     if (!companyId) return;
 
+    setCheckingStatus(true);
     try {
-      // Refresh integrations to check status
-      await loadIntegrations();
-      toast.success("Status checked successfully");
+      // Reload and check whether a real event has actually been received
+      const list = await loadIntegrations();
+      const targetType = connectingIntegration || company?.integration_type;
+      const target = list?.find((i) => i.integration_type === targetType);
+
+      if (target?.status === "listening_for_events" || target?.status === "connected") {
+        toast.success("Connected! We're receiving events from your integration.");
+      } else if (target?.status === "waiting_for_verification") {
+        toast.message("No events received yet. Make sure the snippet is live on your website, trigger an action (e.g. click Log Out), then check again.");
+      } else {
+        toast.message("Integration is not set up yet. Install the snippet, then click 'Start Verification'.");
+      }
     } catch (error) {
       console.error("Error checking status:", error);
       toast.error("Failed to check status");
+    } finally {
+      setCheckingStatus(false);
     }
   };
 
@@ -343,8 +394,8 @@ Example webhook payload:
     { id: "webhook", name: "Webhooks", icon: Webhook, description: "Receive events from billing platforms" },
   ];
 
-  const connectedIntegrations = integrations.filter(i => i.status === "connected" || i.status === "listening_for_events");
-  const disconnectedIntegrations = integrations.filter(i => i.status !== "connected" && i.status !== "listening_for_events");
+  const connectedIntegrations = integrations.filter(i => i.status === "connected" || i.status === "listening_for_events" || i.status === "waiting_for_verification");
+  const disconnectedIntegrations = integrations.filter(i => i.status === "not_connected");
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 py-6 md:px-6 md:py-8">
@@ -580,8 +631,9 @@ Example webhook payload:
                     onClick={handleCheckStatus}
                     variant="outline"
                     className="flex-1"
+                    disabled={checkingStatus}
                   >
-                    Check Status
+                    {checkingStatus ? "Checking..." : "Check Status"}
                   </Button>
                 </div>
               )}

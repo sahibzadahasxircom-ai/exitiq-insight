@@ -95,20 +95,35 @@
       } catch (e) {}
 
       var origin = this._getApiOrigin();
-      this.configPromise = fetch(origin + '/api/widget/config?company_id=' + encodeURIComponent(this.companyId))
-        .then(function(r) { return r.json(); })
-        .then(function(res) {
-          if (res && res.config) {
-            self.config = res.config;
-            self.preloadLogo();
-            try {
-              window.localStorage.setItem(storageKey, JSON.stringify({ config: res.config, fetchedAt: Date.now() }));
-            } catch (e) {}
-            if (self._pf) self._pfApply(res.config);
-          }
-          return res && res.config ? res.config : null;
-        })
-        .catch(function() { return null; });
+      var configUrl = origin + '/api/widget/config?company_id=' + encodeURIComponent(this.companyId);
+      var attempt = function(retriesLeft) {
+        return fetch(configUrl)
+          .then(function(r) { return r.json(); })
+          .then(function(res) {
+            if (res && res.config) {
+              self.config = res.config;
+              self.preloadLogo();
+              try {
+                window.localStorage.setItem(storageKey, JSON.stringify({ config: res.config, fetchedAt: Date.now() }));
+              } catch (e) {}
+              if (self._pf) self._pfApply(res.config);
+              console.log('LeaveFix Widget: branding config loaded for', self.companyId);
+            } else {
+              console.log('LeaveFix Widget: no branding config returned for', self.companyId);
+            }
+            return res && res.config ? res.config : null;
+          })
+          .catch(function(err) {
+            console.warn('LeaveFix Widget: config fetch failed, retrying...', err);
+            if (retriesLeft > 0) {
+              return new Promise(function(resolve) {
+                setTimeout(function() { resolve(attempt(retriesLeft - 1)); }, 1500);
+              });
+            }
+            return null;
+          });
+      };
+      this.configPromise = attempt(2);
     },
 
     preloadLogo: function() {
@@ -171,6 +186,10 @@
       } else {
         pf.bgLayer.style.display = 'none';
       }
+      pf.nameWrap.style.display = cfg.show_name_field === false ? 'none' : 'block';
+      pf.emailWrap.style.display = cfg.show_email_field === false ? 'none' : 'block';
+      pf.nameLabel.textContent = cfg.require_name ? 'Your name' : 'Your name (optional)';
+      pf.emailLabel.textContent = cfg.require_email ? 'Your email' : 'Your email (optional)';
       pf.nameInput.onfocus = function() { this.style.borderColor = pf.state.brand; this.style.boxShadow = '0 0 0 3px ' + pf.state.brand + '33'; };
       pf.emailInput.onfocus = function() { this.style.borderColor = pf.state.brand; this.style.boxShadow = '0 0 0 3px ' + pf.state.brand + '33'; };
       pf.nameInput.onblur = function() { this.style.borderColor = '#e5e7eb'; this.style.boxShadow = 'none'; };
@@ -316,6 +335,15 @@
       if (isExitEvent) {
         this.pendingSession = sessionPromise;
         sessionPromise.then(function(res) {
+          // Apply branding returned with the session response (fallback if config prefetch failed)
+          if (res && res.config) {
+            self.config = res.config;
+            self.preloadLogo();
+            try {
+              window.localStorage.setItem('leavefix_cfg_' + self.companyId, JSON.stringify({ config: res.config, fetchedAt: Date.now() }));
+            } catch (e) {}
+            if (self._pf) self._pfApply(res.config);
+          }
           // If the plan limit was hit before the user submitted, show the upgrade modal
           if (res && res.error === 'limit_reached' && self.modal && self.modal === self._pfModal) {
             self.closeModal();
@@ -419,11 +447,13 @@
         input.onblur = function() { this.style.borderColor = '#e5e7eb'; this.style.boxShadow = 'none'; };
         wrap.appendChild(label);
         wrap.appendChild(input);
-        return { wrap: wrap, input: input };
+        return { wrap: wrap, input: input, label: label };
       }
 
-      var nameField = makeField('Your name (optional)', 'text', 'John Doe');
-      var emailField = makeField('Your email (optional)', 'email', 'john@example.com');
+      var nameField = makeField(cfg.require_name ? 'Your name' : 'Your name (optional)', 'text', 'John Doe');
+      var emailField = makeField(cfg.require_email ? 'Your email' : 'Your email (optional)', 'email', 'john@example.com');
+      if (cfg.show_name_field === false) nameField.wrap.style.display = 'none';
+      if (cfg.show_email_field === false) emailField.wrap.style.display = 'none';
 
       var errEl = document.createElement('p');
       errEl.style.cssText = 'display:none;font-size:13px;color:#dc2626;margin:0 0 12px;';
@@ -475,6 +505,10 @@
         titleEl: titleEl,
         descEl: descEl,
         btn: btn,
+        nameWrap: nameField.wrap,
+        emailWrap: emailField.wrap,
+        nameLabel: nameField.label,
+        emailLabel: emailField.label,
         nameInput: nameField.input,
         emailInput: emailField.input,
         state: { brand: brand, textColor: textColor }
@@ -486,15 +520,36 @@
       var submitting = false;
       var doStart = function() {
         if (submitting || self.modal !== modal) return;
+
+        var liveCfg = self.config || {};
+        var nameVisible = liveCfg.show_name_field !== false;
+        var emailVisible = liveCfg.show_email_field !== false;
+        var name = nameField.input.value.trim();
+        var email = emailField.input.value.trim();
+
+        // Validate required fields per workspace customization
+        if (liveCfg.require_name && nameVisible && !name) {
+          errEl.textContent = 'Please enter your name.';
+          errEl.style.display = 'block';
+          return;
+        }
+        if (liveCfg.require_email && emailVisible && !email) {
+          errEl.textContent = 'Please enter your email.';
+          errEl.style.display = 'block';
+          return;
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          errEl.textContent = 'Please enter a valid email address.';
+          errEl.style.display = 'block';
+          return;
+        }
+
         submitting = true;
         btn.disabled = true;
         btn.style.opacity = '0.7';
         btn.style.cursor = 'default';
         btn.innerHTML = 'Starting Conversation&hellip;';
         errEl.style.display = 'none';
-
-        var name = nameField.input.value.trim();
-        var email = emailField.input.value.trim();
 
         Promise.resolve(self.pendingSession).then(function(res) {
           res = res || {};

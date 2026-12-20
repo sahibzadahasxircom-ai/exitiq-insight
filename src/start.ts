@@ -51,7 +51,7 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
         const supabase = createClient(process.env.VITE_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
         const { data: company, error: companyError } = await supabase
           .from("companies")
-          .select("company_name, company_logo, brand_color, pre_form_style, pre_form_title, pre_form_description, button_color, button_text_color, text_color, background_style, solid_background_color")
+          .select("company_name, company_logo, brand_color, pre_form_style, pre_form_title, pre_form_description, button_color, button_text_color, text_color, background_style, solid_background_color, show_name_field, show_email_field, require_name, require_email")
           .eq("id", configCompanyId)
           .maybeSingle();
         if (companyError) console.error("Widget config fetch error:", companyError);
@@ -128,7 +128,7 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
         // Verify company exists (single fetch, reused later for session creation)
         const { data: company, error: companyError } = await supabase
           .from("companies")
-          .select("id, company_name")
+          .select("id, company_name, company_logo, brand_color, pre_form_style, pre_form_title, pre_form_description, button_color, button_text_color, text_color, background_style, solid_background_color, show_name_field, show_email_field, require_name, require_email")
           .eq("id", body.company_id)
           .single();
         
@@ -302,12 +302,14 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
             }),
           supabase
             .from("integrations")
-            .update({
-              status: "listening_for_events",
+            .upsert({
+              company_id: body.company_id,
+              integration_type: "javascript",
+              status: "connected",
+              integration_status: "listening_for_events",
               last_event_at: statusTimestamp,
-            })
-            .eq("company_id", body.company_id)
-            .eq("integration_type", "javascript")
+              updated_at: statusTimestamp,
+            }, { onConflict: "company_id,integration_type" })
             .then(({ error: integrationUpdateError }) => {
               if (integrationUpdateError) {
                 console.error("Failed to update widget integration status:", integrationUpdateError);
@@ -315,10 +317,30 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
             }),
         ]);
         
+        // Branding payload so the widget can brand the pre-form even if config prefetch failed
+        const brandingPayload = company ? {
+          company_name: company.company_name,
+          company_logo: company.company_logo,
+          brand_color: company.brand_color,
+          pre_form_style: company.pre_form_style,
+          pre_form_title: company.pre_form_title,
+          pre_form_description: company.pre_form_description,
+          button_color: company.button_color,
+          button_text_color: company.button_text_color,
+          text_color: company.text_color,
+          background_style: company.background_style,
+          solid_background_color: company.solid_background_color,
+          show_name_field: company.show_name_field,
+          show_email_field: company.show_email_field,
+          require_name: company.require_name,
+          require_email: company.require_email,
+        } : null;
+
         console.log("Returning response with interviewSessionId:", interviewSessionId);
         return new Response(JSON.stringify({ 
           success: true, 
-          interviewSessionId: interviewSessionId 
+          interviewSessionId: interviewSessionId,
+          config: brandingPayload
         }), {
           status: 200,
           headers: {
@@ -504,15 +526,18 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
           console.error("Failed to update company integration status:", updateError);
         }
 
-        // Also update the webhook integration status in integrations table
+        // Upsert the webhook integration row so per-type last_event_at is always recorded
+        const webhookTimestamp = new Date().toISOString();
         const { error: integrationUpdateError } = await supabase
           .from("integrations")
-          .update({
-            status: "listening_for_events",
-            last_event_at: new Date().toISOString(),
-          })
-          .eq("company_id", companyId)
-          .eq("integration_type", "webhook");
+          .upsert({
+            company_id: companyId,
+            integration_type: "webhook",
+            status: "connected",
+            integration_status: "listening_for_events",
+            last_event_at: webhookTimestamp,
+            updated_at: webhookTimestamp,
+          }, { onConflict: "company_id,integration_type" });
 
         if (integrationUpdateError) {
           console.error("Failed to update webhook integration status:", integrationUpdateError);
