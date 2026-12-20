@@ -590,7 +590,7 @@ function SetupWizard() {
               }
             }}
             className={`p-4 rounded-lg border text-left transition-all ${
-              answers.buttonName === option.label || (option.id === "other" && answers.buttonName === "")
+              answers.buttonName === option.label || (option.id === "other" && (answers.buttonName === "" || answers.buttonName === customButtonName))
                 ? "border-primary bg-primary/5"
                 : "border-border hover:border-primary/50 hover:bg-muted/50"
             }`}
@@ -599,7 +599,7 @@ function SetupWizard() {
           </button>
         ))}
       </div>
-      {answers.buttonName === "" && (
+      {(answers.buttonName === "" || answers.buttonName === customButtonName) && (
         <div>
           <Label htmlFor="custom-button-name">Custom button text</Label>
           <input
@@ -699,17 +699,27 @@ function SetupWizard() {
     const steps = connectionSteps[recommendation.type as keyof typeof connectionSteps] || connectionSteps.widget;
 
     // Widget snippet event/button matching follows the chosen exit method —
-    // custom-backend webhook setups can target cancel/delete/sign-out buttons
-    const widgetEventType = answers.exitMethod === "cancel-subscription" ? "CancelSubscription"
-      : answers.exitMethod === "delete-account" ? "DeleteAccount" : "SignOut";
-    const widgetEventLabel = answers.exitMethod === "cancel-subscription" ? "Cancel Subscription"
-      : answers.exitMethod === "delete-account" ? "Delete Account" : "Sign Out / Delete Account";
-    const widgetButtonMatchers = (answers.exitMethod === "cancel-subscription"
+    // for "all" it follows the specific button the user picked, and custom
+    // backend webhook setups can target cancel/delete/sign-out buttons
+    const btnText = (answers.buttonName || '').toLowerCase();
+    const widgetEventType = answers.exitMethod === "cancel-subscription" || btnText.includes('cancel')
+      ? "CancelSubscription"
+      : answers.exitMethod === "delete-account" || btnText.includes('delete') || btnText.includes('remove') || btnText.includes('close')
+      ? "DeleteAccount" : "SignOut";
+    const widgetEventLabel = widgetEventType === "CancelSubscription" ? "Cancel Subscription"
+      : widgetEventType === "DeleteAccount" ? "Delete Account" : "Sign Out / Delete Account";
+    const widgetButtonMatchers = (answers.exitMethod === "all"
+      ? ["sign out", "log out", "delete account", "cancel subscription", "cancel plan", "cancel account"]
+      : answers.exitMethod === "cancel-subscription"
       ? ["cancel subscription", "cancel plan", "cancel account"]
       : answers.exitMethod === "delete-account"
       ? ["delete account", "remove account", "close account"]
       : ["sign out", "log out", "delete account"]
     ).map((t) => `buttonText === '${t}'`).join(' || ');
+
+    // Custom-backend setups lead with the widget (they control the frontend);
+    // the webhook becomes the optional second step
+    const isCustomBackend = answers.billingPlatform === 'none';
 
     return (
       <div className="space-y-6">
@@ -1109,9 +1119,9 @@ function SetupWizard() {
         )}
         
         {recommendation.type === "both" && (
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <Label className="font-semibold">Step 1: Configure Webhook for Cancellations</Label>
+          <div className="flex flex-col gap-6">
+            <div className={`space-y-3 ${isCustomBackend ? 'order-2' : 'order-1'}`}>
+              <Label className="font-semibold">{isCustomBackend ? 'Step 2 (Optional): Configure Webhook for Cancellations' : 'Step 1: Configure Webhook for Cancellations'}</Label>
               <div className="relative">
                 <div className="bg-muted p-4 rounded-lg text-sm font-mono break-all">
                   {getWebhookUrl(profile?.company_id || fallbackCompanyId || 'YOUR_COMPANY_ID')}
@@ -1125,11 +1135,13 @@ function SetupWizard() {
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">Add this webhook URL to your {billingPlatformLabel()} webhook settings for subscription cancellation events.</p>
+              <p className="text-xs text-muted-foreground">{isCustomBackend
+                ? 'Optional — only needed if your backend can send cancellation webhook events to LeaveFix.'
+                : `Add this webhook URL to your ${billingPlatformLabel()} webhook settings for subscription cancellation events.`}</p>
             </div>
             
-            <div className="space-y-3">
-              <Label className="font-semibold">Step 2: Add JavaScript Widget for {widgetEventLabel}</Label>
+            <div className={`space-y-3 ${isCustomBackend ? 'order-1' : 'order-2'}`}>
+              <Label className="font-semibold">Step {isCustomBackend ? '1' : '2'}: Add JavaScript Widget for {widgetEventLabel}</Label>
               <div className="relative">
                 <div className="bg-muted p-4 rounded-lg text-sm font-mono break-all max-h-48 overflow-y-auto">
                   {`<!-- LeaveFix Global Tracking Script Tag -->
@@ -1208,20 +1220,30 @@ function SetupWizard() {
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">Add this snippet to track {widgetEventLabel.toLowerCase()} button clicks.</p>
+              <p className="text-xs text-muted-foreground">{(isCustomBackend ? 'Recommended — add' : 'Add')} this snippet to track {widgetEventLabel.toLowerCase()} button clicks.</p>
             </div>
             
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 order-3">
               <h4 className="font-semibold text-blue-900 mb-2">{answers.billingPlatform === 'none' ? "How to Verify Your Integration" : "How to Verify Both Integrations"}</h4>
               <ol className="text-sm text-blue-800 space-y-2 list-decimal list-inside">
-                <li><strong>Webhook:</strong> Add the webhook URL to your {billingPlatformLabel()} dashboard and test a cancellation event</li>
-                <li><strong>Widget:</strong> Copy the snippet above and paste it into your website's &lt;head&gt; section</li>
+                {isCustomBackend ? (
+                  <>
+                    <li><strong>Widget:</strong> Copy the snippet above and paste it into your website's &lt;head&gt; section</li>
+                    <li><strong>Webhook (optional):</strong> Point your backend's cancellation events at the webhook URL above</li>
+                  </>
+                ) : (
+                  <>
+                    <li><strong>Webhook:</strong> Add the webhook URL to your {billingPlatformLabel()} dashboard and test a cancellation event</li>
+                    <li><strong>Widget:</strong> Copy the snippet above and paste it into your website's &lt;head&gt; section</li>
+                  </>
+                )}
                 <li>Save and publish your website changes</li>
                 <li>Go to your website and click the button: <strong>"{answers.buttonName || "Sign Out"}"</strong></li>
                 <li>Come back here and click <strong>"Check Status"</strong> to verify {answers.billingPlatform === 'none' ? "your integration" : "both integrations"}</li>
               </ol>
             </div>
             <Button
+              className="order-3"
               variant="outline"
               size="sm"
               onClick={async () => {
@@ -1273,6 +1295,7 @@ function SetupWizard() {
               Start Verification
             </Button>
             <Button
+              className="order-3"
               variant="default"
               size="sm"
               onClick={async () => {
@@ -1331,7 +1354,7 @@ function SetupWizard() {
                               productType: answers.productType,
                               exitMethod: answers.exitMethod,
                               buttonName: answers.buttonName,
-                              eventTypes: ["sign_out", "delete_account"],
+                              eventTypes: getEventTypes(),
                             },
                         connected_at: new Date().toISOString(),
                         last_error: null,
