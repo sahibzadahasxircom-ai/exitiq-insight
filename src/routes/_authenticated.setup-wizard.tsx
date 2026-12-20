@@ -258,6 +258,16 @@ function SetupWizard() {
       };
     }
     if (configureType === 'webhook') {
+      // Custom backend users may still have a frontend — offer both the
+      // webhook URL and the JavaScript Widget snippet
+      if (answers.billingPlatform === 'none') {
+        return {
+          type: "both",
+          title: "Connect Webhook & JavaScript Widget",
+          description: "Since you use a custom backend, you can detect cancellations via webhook, track button clicks with the JavaScript Widget, or use both together.",
+          buttonText: "Continue",
+        };
+      }
       return {
         type: "webhook",
         title: "Configure Webhook",
@@ -501,9 +511,10 @@ function SetupWizard() {
         </Button>
         <Button
           onClick={() => {
-            // Webhook setup always goes to the recommendation — button names
-            // are only relevant to the JavaScript Widget
-            if (configureType === 'webhook') {
+            // Webhook setup with a real billing platform goes straight to the
+            // recommendation — custom backend ("none") also needs the button
+            // name step so the widget snippet tracks the right button
+            if (configureType === 'webhook' && answers.billingPlatform !== 'none') {
               setStep("recommendation");
             } else if (answers.exitMethod === "all" || answers.billingPlatform === "none") {
               setStep("button-name");
@@ -686,6 +697,19 @@ function SetupWizard() {
     };
 
     const steps = connectionSteps[recommendation.type as keyof typeof connectionSteps] || connectionSteps.widget;
+
+    // Widget snippet event/button matching follows the chosen exit method —
+    // custom-backend webhook setups can target cancel/delete/sign-out buttons
+    const widgetEventType = answers.exitMethod === "cancel-subscription" ? "CancelSubscription"
+      : answers.exitMethod === "delete-account" ? "DeleteAccount" : "SignOut";
+    const widgetEventLabel = answers.exitMethod === "cancel-subscription" ? "Cancel Subscription"
+      : answers.exitMethod === "delete-account" ? "Delete Account" : "Sign Out / Delete Account";
+    const widgetButtonMatchers = (answers.exitMethod === "cancel-subscription"
+      ? ["cancel subscription", "cancel plan", "cancel account"]
+      : answers.exitMethod === "delete-account"
+      ? ["delete account", "remove account", "close account"]
+      : ["sign out", "log out", "delete account"]
+    ).map((t) => `buttonText === '${t}'`).join(' || ');
 
     return (
       <div className="space-y-6">
@@ -1105,7 +1129,7 @@ function SetupWizard() {
             </div>
             
             <div className="space-y-3">
-              <Label className="font-semibold">Step 2: Add JavaScript Widget for Sign Out / Delete Account</Label>
+              <Label className="font-semibold">Step 2: Add JavaScript Widget for {widgetEventLabel}</Label>
               <div className="relative">
                 <div className="bg-muted p-4 rounded-lg text-sm font-mono break-all max-h-48 overflow-y-auto">
                   {`<!-- LeaveFix Global Tracking Script Tag -->
@@ -1120,11 +1144,11 @@ function SetupWizard() {
     const buttons = document.querySelectorAll('button, a');
     buttons.forEach(function(btn) {
       const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}' || buttonText === 'sign out' || buttonText === 'log out' || buttonText === 'delete account') {
+      if (buttonText === '${answers.buttonName.toLowerCase()}' || ${widgetButtonMatchers}) {
         btn.addEventListener('click', function(e) {
           if (window.leaveesy) {
             console.log('Tracking event');
-            window.leaveesy.track("SignOut", { action: "process_started" });
+            window.leaveesy.track("${widgetEventType}", { action: "process_started" });
           }
         });
       }
@@ -1137,10 +1161,10 @@ function SetupWizard() {
     const buttons = document.querySelectorAll('button, a');
     buttons.forEach(function(btn) {
       const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}' || buttonText === 'sign out' || buttonText === 'log out' || buttonText === 'delete account') {
+      if (buttonText === '${answers.buttonName.toLowerCase()}' || ${widgetButtonMatchers}) {
         btn.addEventListener('click', function(e) {
           console.log('Tracking event');
-          window.leaveesy.track("SignOut", { action: "process_started" });
+          window.leaveesy.track("${widgetEventType}", { action: "process_started" });
         });
       }
     });
@@ -1159,10 +1183,10 @@ function SetupWizard() {
     const buttons = document.querySelectorAll('button, a');
     buttons.forEach(function(btn) {
       const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}' || buttonText === 'sign out' || buttonText === 'log out' || buttonText === 'delete account') {
+      if (buttonText === '${answers.buttonName.toLowerCase()}' || ${widgetButtonMatchers}) {
         btn.addEventListener('click', function(e) {
           if (window.leaveesy) {
-            window.leaveesy.track("SignOut", { action: "process_started" });
+            window.leaveesy.track("${widgetEventType}", { action: "process_started" });
           }
         });
       }
@@ -1172,9 +1196,9 @@ function SetupWizard() {
     const buttons = document.querySelectorAll('button, a');
     buttons.forEach(function(btn) {
       const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}' || buttonText === 'sign out' || buttonText === 'log out' || buttonText === 'delete account') {
+      if (buttonText === '${answers.buttonName.toLowerCase()}' || ${widgetButtonMatchers}) {
         btn.addEventListener('click', function(e) {
-          window.leaveesy.track("SignOut", { action: "process_started" });
+          window.leaveesy.track("${widgetEventType}", { action: "process_started" });
         });
       }
     });
@@ -1184,17 +1208,17 @@ function SetupWizard() {
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">Add this snippet to track sign out and delete account button clicks.</p>
+              <p className="text-xs text-muted-foreground">Add this snippet to track {widgetEventLabel.toLowerCase()} button clicks.</p>
             </div>
             
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <h4 className="font-semibold text-blue-900 mb-2">How to Verify Both Integrations</h4>
+              <h4 className="font-semibold text-blue-900 mb-2">{answers.billingPlatform === 'none' ? "How to Verify Your Integration" : "How to Verify Both Integrations"}</h4>
               <ol className="text-sm text-blue-800 space-y-2 list-decimal list-inside">
                 <li><strong>Webhook:</strong> Add the webhook URL to your {billingPlatformLabel()} dashboard and test a cancellation event</li>
                 <li><strong>Widget:</strong> Copy the snippet above and paste it into your website's &lt;head&gt; section</li>
                 <li>Save and publish your website changes</li>
                 <li>Go to your website and click the button: <strong>"{answers.buttonName || "Sign Out"}"</strong></li>
-                <li>Come back here and click <strong>"Check Status"</strong> to verify both integrations</li>
+                <li>Come back here and click <strong>"Check Status"</strong> to verify {answers.billingPlatform === 'none' ? "your integration" : "both integrations"}</li>
               </ol>
             </div>
             <Button
@@ -1279,54 +1303,56 @@ function SetupWizard() {
                 const jsOk = jsRow ? (Boolean(jsRow.last_event_at) || jsRow.status === "connected") : false;
                 const whOk = whRow ? (Boolean(whRow.last_event_at) || whRow.status === "connected") : false;
 
-                if (jsOk && whOk) {
-                  // Use upsert for both integrations
-                  await supabase
-                    .from("integrations")
-                    .upsert({
-                      company_id: companyId,
-                      integration_type: "webhook",
-                      status: "connected",
-                      config: {
-                        productType: answers.productType,
-                        exitMethod: answers.exitMethod,
-                        billingPlatform: answers.billingPlatform,
-                        eventTypes: ["cancel_sub"],
-                      },
-                      connected_at: new Date().toISOString(),
-                      last_error: null,
-                    }, {
-                      onConflict: "company_id,integration_type",
-                      ignoreDuplicates: false,
-                    });
+                // Custom-backend setups may implement only one channel —
+                // billing-platform "both" setups require both to verify
+                const customBackend = answers.billingPlatform === 'none';
+                const verifiedTypes = [
+                  ...(jsOk ? ["javascript"] : []),
+                  ...(whOk ? ["webhook"] : []),
+                ];
+                const allRequired = customBackend ? verifiedTypes.length >= 1 : verifiedTypes.length === 2;
 
-                  await supabase
-                    .from("integrations")
-                    .upsert({
-                      company_id: companyId,
-                      integration_type: "javascript",
-                      status: "connected",
-                      config: {
-                        productType: answers.productType,
-                        exitMethod: answers.exitMethod,
-                        buttonName: answers.buttonName,
-                        eventTypes: ["sign_out", "delete_account"],
-                      },
-                      connected_at: new Date().toISOString(),
-                      last_error: null,
-                    }, {
-                      onConflict: "company_id,integration_type",
-                      ignoreDuplicates: false,
-                    });
+                if (allRequired) {
+                  for (const type of verifiedTypes) {
+                    await supabase
+                      .from("integrations")
+                      .upsert({
+                        company_id: companyId,
+                        integration_type: type,
+                        status: "connected",
+                        config: type === "webhook"
+                          ? {
+                              productType: answers.productType,
+                              exitMethod: answers.exitMethod,
+                              billingPlatform: answers.billingPlatform,
+                              eventTypes: ["cancel_sub"],
+                            }
+                          : {
+                              productType: answers.productType,
+                              exitMethod: answers.exitMethod,
+                              buttonName: answers.buttonName,
+                              eventTypes: ["sign_out", "delete_account"],
+                            },
+                        connected_at: new Date().toISOString(),
+                        last_error: null,
+                      }, {
+                        onConflict: "company_id,integration_type",
+                        ignoreDuplicates: false,
+                      });
+                  }
 
                   await supabase
                     .from("companies")
                     .update({ setup_completed: true })
                     .eq("id", companyId);
-                  toast.success("Both integrations verified successfully! We received your events.");
+                  toast.success(verifiedTypes.length === 2
+                    ? "Both integrations verified successfully! We received your events."
+                    : `Integration verified successfully! We received your ${verifiedTypes[0] === "webhook" ? "webhook" : "widget"} event.`);
                   setStep("complete");
                 } else {
-                  toast.info("We haven't received events yet. Please test both integrations first.");
+                  toast.info(customBackend
+                    ? "We haven't received any events yet. Please test your webhook or widget first."
+                    : "We haven't received events on both channels yet. Please test both integrations first.");
                 }
 
                 setLoading(false);
