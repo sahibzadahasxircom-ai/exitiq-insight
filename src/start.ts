@@ -22,22 +22,100 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 const corsMiddleware = createMiddleware().server(async ({ request, next }): Promise<Response> => {
   const url = new URL(request.url);
   
-  // Add CORS headers for widget events endpoint
-  if (url.pathname === '/api/widget/events') {
+  // Add CORS headers for widget API endpoints
+  const widgetApiPaths = ['/api/widget/events', '/api/widget/config', '/api/widget/update-session'];
+  if (widgetApiPaths.includes(url.pathname)) {
     // Handle OPTIONS preflight
     if (request.method === 'OPTIONS') {
       return new Response(null, {
         status: 204,
         headers: {
           'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'POST, OPTIONS',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type',
         },
       });
     }
-    
-    // Handle POST requests
-    if (request.method === 'POST') {
+
+    // GET /api/widget/config - lightweight branding config for instant pre-form rendering
+    if (url.pathname === '/api/widget/config' && request.method === 'GET') {
+      try {
+        const configCompanyId = url.searchParams.get('company_id');
+        if (!configCompanyId) {
+          return new Response(JSON.stringify({ success: false, error: 'Missing company_id' }), {
+            status: 400,
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+          });
+        }
+        const { createClient } = await import('@supabase/supabase-js');
+        const supabase = createClient(process.env.VITE_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+        const { data: company, error: companyError } = await supabase
+          .from("companies")
+          .select("company_name, company_logo, brand_color, pre_form_style, pre_form_title, pre_form_description, button_color, button_text_color, text_color, background_style, solid_background_color")
+          .eq("id", configCompanyId)
+          .maybeSingle();
+        if (companyError) console.error("Widget config fetch error:", companyError);
+        return new Response(JSON.stringify({ success: true, config: company || null }), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': 'public, max-age=300, s-maxage=300',
+          },
+        });
+      } catch (error) {
+        console.error("Widget config error:", error);
+        return new Response(JSON.stringify({ success: false, config: null }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+        });
+      }
+    }
+
+    // POST /api/widget/update-session - attach name/email to an existing interview session
+    if (url.pathname === '/api/widget/update-session' && request.method === 'POST') {
+      try {
+        const updateBody = await request.json();
+        const sessionId = updateBody.session_id || updateBody.sessionId;
+        if (!sessionId) {
+          return new Response(JSON.stringify({ success: false, error: 'Missing session_id' }), {
+            status: 400,
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+          });
+        }
+        const customerName = typeof updateBody.customer_name === 'string' ? updateBody.customer_name.trim() : '';
+        const customerEmail = typeof updateBody.customer_email === 'string' ? updateBody.customer_email.trim() : '';
+        const { createClient } = await import('@supabase/supabase-js');
+        const supabase = createClient(process.env.VITE_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+        const { error: updateError } = await supabase
+          .from("interview_sessions")
+          .update({
+            customer_name: customerName || "Anonymous",
+            customer_email: customerEmail || null,
+          })
+          .eq("id", sessionId);
+        if (updateError) {
+          console.error("Widget update-session error:", updateError);
+          return new Response(JSON.stringify({ success: false, error: 'Update failed' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+          });
+        }
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+        });
+      } catch (error) {
+        console.error("Widget update-session error:", error);
+        return new Response(JSON.stringify({ success: false, error: 'Internal server error' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+        });
+      }
+    }
+
+    // Handle POST requests to /api/widget/events
+    if (url.pathname === '/api/widget/events' && request.method === 'POST') {
       try {
         const body = await request.json();
         
@@ -47,10 +125,10 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
         const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
         const supabase = createClient(supabaseUrl, supabaseServiceKey);
         
-        // Verify company exists
+        // Verify company exists (single fetch, reused later for session creation)
         const { data: company, error: companyError } = await supabase
           .from("companies")
-          .select("id")
+          .select("id, company_name")
           .eq("id", body.company_id)
           .single();
         
@@ -72,8 +150,8 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
           url: body.url,
         });
         
-        // Store the event in the database
-        const { error: insertError } = await supabase
+        // Store the event in the database (non-blocking, awaited before response)
+        const storeEventPromise = supabase
           .from("widget_events")
           .insert({
             company_id: body.company_id,
@@ -82,16 +160,19 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
             timestamp: body.timestamp || new Date().toISOString(),
             url: body.url,
             user_agent: body.user_agent,
+          })
+          .then(({ error: insertError }) => {
+            if (insertError) {
+              console.error("Failed to store widget event:", insertError);
+            }
           });
         
-        if (insertError) {
-          console.error("Failed to store widget event:", insertError);
-          // Still return success to not break the widget, but log the error
-        }
-        
         // If this is a SignOut, CancelSubscription, or DeleteAccount event, create an interview session
+        const isExitEvent = body.event_name === "SignOut" || body.event_name === "CancelSubscription" || body.event_name === "DeleteAccount";
         let interviewSessionId = null;
-        if (body.event_name === "SignOut" || body.event_name === "CancelSubscription" || body.event_name === "DeleteAccount") {
+        let usageTaskPromise: Promise<void> = Promise.resolve();
+
+        if (isExitEvent) {
           console.log(`${body.event_name} event detected, creating new interview session`);
           
           try {
@@ -100,64 +181,42 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
             const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
             const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
             
-            // Get company subscription (might not exist for free trial companies)
-            const { data: subscription, error: subError } = await supabase
-              .from("company_subscriptions")
-              .select(`
-                *,
-                pricing_plans (*)
-              `)
-              .eq("company_id", body.company_id)
-              .single();
-            
-            const plan = subscription?.pricing_plans;
-            const limit = plan?.monthly_interview_limit || 5;
-            
-            // Custom plans have no limit
-            if (!plan?.is_custom && limit !== null) {
-              // Get current month usage
-              const { data: usage, error: usageError } = await supabase
+            // Fetch subscription/plan and current usage in parallel
+            const [subscriptionResult, usageResult] = await Promise.all([
+              supabase
+                .from("company_subscriptions")
+                .select(`
+                  *,
+                  pricing_plans (*)
+                `)
+                .eq("company_id", body.company_id)
+                .single(),
+              supabase
                 .from("usage_records")
                 .select("*")
                 .eq("company_id", body.company_id)
                 .gte("period_start", monthStart.toISOString())
                 .lte("period_end", monthEnd.toISOString())
-                .single();
-              
-              const currentUsage = usage?.interviews_count || 0;
-              
-              if (currentUsage >= limit) {
-                console.log(`Company ${body.company_id} has reached monthly limit (${limit} interviews)`);
-                return new Response(JSON.stringify({ 
-                  success: false, 
-                  error: "limit_reached",
-                  message: "Monthly interview limit reached. Please upgrade your plan.",
-                  currentUsage,
-                  limit,
-                  planName: plan?.name || "Free"
-                }), {
-                  status: 200,
-                  headers: {
-                    'Content-Type': 'application/json',
-                    'Access-Control-Allow-Origin': '*',
-                  },
-                });
-              }
-            }
+                .single(),
+            ]);
+
+            const subscription = subscriptionResult.data;
+            const usage = usageResult.data;
+            const plan = subscription?.pricing_plans;
+            const limit = plan?.monthly_interview_limit || 5;
+            const currentUsage = usage?.interviews_count || 0;
             
-            // Always create a new interview session for each event
-            console.log("Creating new interview session for company:", body.company_id);
-            
-            // First, verify the company exists and get its name
-            const { data: companyData, error: companyCheckError } = await supabase
-              .from("companies")
-              .select("id, company_name")
-              .eq("id", body.company_id)
-              .single();
-            
-            if (companyCheckError || !companyData) {
-              console.error("Company not found:", companyCheckError);
-              return new Response(JSON.stringify({ success: false, error: "Company not found" }), {
+            // Custom plans have no limit
+            if (!plan?.is_custom && currentUsage >= limit) {
+              console.log(`Company ${body.company_id} has reached monthly limit (${limit} interviews)`);
+              return new Response(JSON.stringify({ 
+                success: false, 
+                error: "limit_reached",
+                message: "Monthly interview limit reached. Please upgrade your plan.",
+                currentUsage,
+                limit,
+                planName: plan?.name || "Free"
+              }), {
                 status: 200,
                 headers: {
                   'Content-Type': 'application/json',
@@ -166,7 +225,9 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
               });
             }
             
-            console.log("Company verified:", companyData);
+            // Always create a new interview session for each event
+            console.log("Creating new interview session for company:", body.company_id);
+            console.log("Company verified:", company);
             
             const { data: newSession, error: sessionError } = await supabase
               .from("interview_sessions")
@@ -184,77 +245,75 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
             if (sessionError) {
               console.error("Failed to create interview session:", sessionError);
               console.error("Session error details:", JSON.stringify(sessionError));
-            } else {
+            } else if (newSession) {
               interviewSessionId = newSession.id;
               console.log("Created new interview session:", interviewSessionId);
-              console.log("Full session data:", newSession);
               
-              // Increment usage
-              try {
-                const { data: usage, error: usageError } = await supabase
-                  .from("usage_records")
-                  .select("*")
-                  .eq("company_id", body.company_id)
-                  .gte("period_start", monthStart.toISOString())
-                  .lte("period_end", monthEnd.toISOString())
-                  .single();
-                
-                if (usageError || !usage) {
-                  // Create new usage record
-                  await supabase
-                    .from("usage_records")
-                    .insert({
-                      company_id: body.company_id,
-                      subscription_id: subscription?.id,
-                      period_start: monthStart.toISOString(),
-                      period_end: monthEnd.toISOString(),
-                      interviews_count: 1,
-                    });
-                } else {
-                  // Increment existing usage
-                  await supabase
-                    .from("usage_records")
-                    .update({
-                      interviews_count: usage.interviews_count + 1,
-                      updated_at: new Date().toISOString(),
-                    })
-                    .eq("id", usage.id);
+              // Increment usage (runs in parallel with status updates below)
+              usageTaskPromise = (async () => {
+                try {
+                  if (!usage) {
+                    // Create new usage record
+                    await supabase
+                      .from("usage_records")
+                      .insert({
+                        company_id: body.company_id,
+                        subscription_id: subscription?.id,
+                        period_start: monthStart.toISOString(),
+                        period_end: monthEnd.toISOString(),
+                        interviews_count: 1,
+                      });
+                  } else {
+                    // Increment existing usage
+                    await supabase
+                      .from("usage_records")
+                      .update({
+                        interviews_count: usage.interviews_count + 1,
+                        updated_at: new Date().toISOString(),
+                      })
+                      .eq("id", usage.id);
+                  }
+                } catch (usageError) {
+                  console.error("Failed to update usage:", usageError);
                 }
-              } catch (usageError) {
-                console.error("Failed to update usage:", usageError);
-              }
+              })();
             }
           } catch (sessionCreationError) {
             console.error("Error creating interview session:", sessionCreationError);
           }
         }
 
-        // Update company integration status and last event timestamp
-        const { error: updateError } = await supabase
-          .from("companies")
-          .update({
-            last_event_at: new Date().toISOString(),
-            integration_status: "listening_for_events",
-          })
-          .eq("id", body.company_id);
-
-        if (updateError) {
-          console.error("Failed to update company integration status:", updateError);
-        }
-
-        // Also update the widget integration status in integrations table
-        const { error: integrationUpdateError } = await supabase
-          .from("integrations")
-          .update({
-            status: "listening_for_events",
-            last_event_at: new Date().toISOString(),
-          })
-          .eq("company_id", body.company_id)
-          .eq("integration_type", "javascript");
-
-        if (integrationUpdateError) {
-          console.error("Failed to update widget integration status:", integrationUpdateError);
-        }
+        // Update company/integration status, store event, and increment usage — all in parallel
+        const statusTimestamp = new Date().toISOString();
+        await Promise.all([
+          storeEventPromise,
+          usageTaskPromise,
+          supabase
+            .from("companies")
+            .update({
+              last_event_at: statusTimestamp,
+              integration_status: "listening_for_events",
+            })
+            .eq("id", body.company_id)
+            .then(({ error: updateError }) => {
+              if (updateError) {
+                console.error("Failed to update company integration status:", updateError);
+              }
+            }),
+          supabase
+            .from("integrations")
+            .update({
+              status: "listening_for_events",
+              last_event_at: statusTimestamp,
+            })
+            .eq("company_id", body.company_id)
+            .eq("integration_type", "javascript")
+            .then(({ error: integrationUpdateError }) => {
+              if (integrationUpdateError) {
+                console.error("Failed to update widget integration status:", integrationUpdateError);
+              }
+            }),
+        ]);
         
         console.log("Returning response with interviewSessionId:", interviewSessionId);
         return new Response(JSON.stringify({ 

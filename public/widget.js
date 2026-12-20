@@ -42,6 +42,11 @@
     companyId: companyId,
     queue: [],
     modal: null,
+    config: null,
+    configPromise: null,
+    pendingSession: null,
+    _pfModal: null,
+    _pf: null,
     
     init: function(options) {
       this.initialized = true;
@@ -53,6 +58,9 @@
         this.track(event.name, event.data);
       }
       
+      // Prefetch company branding config for instant pre-form rendering
+      this.prefetchConfig();
+      
       // Dispatch ready event
       var event = new CustomEvent('leaveesyReady');
       window.dispatchEvent(event);
@@ -60,6 +68,129 @@
       console.log('Leaveesy Widget initialized for company:', companyId);
     },
     
+    _getApiOrigin: function() {
+      var script = document.currentScript || document.querySelector('script[src*="widget.js"]');
+      if (script && script.src) {
+        try { return new URL(script.src).origin; } catch (e) {}
+      }
+      return 'https://leaveesy.vercel.app';
+    },
+
+    // Fetch company branding config on page load; cache in localStorage (5 min TTL)
+    prefetchConfig: function() {
+      var self = this;
+      var storageKey = 'leavefix_cfg_' + this.companyId;
+      var TTL = 5 * 60 * 1000;
+
+      try {
+        var raw = window.localStorage.getItem(storageKey);
+        if (raw) {
+          var cached = JSON.parse(raw);
+          if (cached && cached.config && cached.fetchedAt && (Date.now() - cached.fetchedAt) < TTL) {
+            this.config = cached.config;
+            this.preloadLogo();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      var origin = this._getApiOrigin();
+      this.configPromise = fetch(origin + '/api/widget/config?company_id=' + encodeURIComponent(this.companyId))
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          if (res && res.config) {
+            self.config = res.config;
+            self.preloadLogo();
+            try {
+              window.localStorage.setItem(storageKey, JSON.stringify({ config: res.config, fetchedAt: Date.now() }));
+            } catch (e) {}
+            if (self._pf) self._pfApply(res.config);
+          }
+          return res && res.config ? res.config : null;
+        })
+        .catch(function() { return null; });
+    },
+
+    preloadLogo: function() {
+      if (this.config && this.config.company_logo) {
+        var img = new Image();
+        img.src = this.config.company_logo;
+      }
+    },
+
+    _applyCardBg: function(el, style, color) {
+      switch (style) {
+        case 'mesh':
+          el.style.background = 'radial-gradient(at 40% 20%,' + color + ' 0px, transparent 50%),radial-gradient(at 80% 0%,' + color + ' 0px, transparent 50%),radial-gradient(at 0% 50%,' + color + ' 0px, transparent 50%),radial-gradient(at 80% 50%,' + color + ' 0px, transparent 50%),radial-gradient(at 0% 100%,' + color + ' 0px, transparent 50%),radial-gradient(at 80% 100%,' + color + ' 0px, transparent 50%)';
+          break;
+        case 'aurora':
+          el.style.background = 'linear-gradient(135deg,' + color + ' 0%, transparent 50%),linear-gradient(225deg,' + color + ' 0%, transparent 50%),linear-gradient(45deg,' + color + ' 0%, transparent 50%)';
+          break;
+        case 'dots':
+          el.style.backgroundImage = 'radial-gradient(circle,' + color + ' 1.5px, transparent 1.5px)';
+          el.style.backgroundSize = '22px 22px';
+          break;
+        case 'layers':
+          el.style.background = 'linear-gradient(180deg,' + color + ' 0%, transparent 100%)';
+          break;
+        default:
+          el.style.background = 'radial-gradient(circle at 20% 20%,' + color + ' 0%, transparent 50%),radial-gradient(circle at 80% 80%,' + color + ' 0%, transparent 50%)';
+      }
+    },
+
+    // Update an open pre-form modal when branding config arrives late
+    _pfApply: function(cfg) {
+      if (!cfg || !this._pf) return;
+      var pf = this._pf;
+      var brand = cfg.brand_color || '#2563eb';
+      var textColor = cfg.text_color || '#1f2937';
+      pf.state.brand = brand;
+      pf.state.textColor = textColor;
+
+      if (cfg.company_name) pf.nameText.textContent = cfg.company_name;
+      if (cfg.company_logo) {
+        pf.logoImg.src = cfg.company_logo;
+        pf.logoImg.style.display = 'block';
+        pf.logoInitial.style.display = 'none';
+      } else {
+        pf.logoImg.style.display = 'none';
+        pf.logoInitial.style.display = 'flex';
+        pf.logoInitial.textContent = (cfg.company_name || 'E').charAt(0).toUpperCase();
+        pf.logoInitial.style.backgroundColor = brand;
+      }
+      if (cfg.pre_form_title) pf.titleEl.textContent = cfg.pre_form_title;
+      if (cfg.pre_form_description) pf.descEl.textContent = cfg.pre_form_description;
+      pf.btn.style.backgroundColor = cfg.button_color || brand;
+      pf.btn.style.color = cfg.button_text_color || '#ffffff';
+      pf.titleEl.style.color = textColor;
+      pf.descEl.style.color = textColor;
+      pf.card.style.backgroundColor = cfg.solid_background_color || (cfg.background_style === 'none' ? 'transparent' : '#ffffff');
+      if (cfg.background_style && cfg.background_style !== 'none') {
+        pf.bgLayer.style.display = 'block';
+        this._applyCardBg(pf.bgLayer, cfg.background_style, brand);
+      } else {
+        pf.bgLayer.style.display = 'none';
+      }
+      pf.nameInput.onfocus = function() { this.style.borderColor = pf.state.brand; this.style.boxShadow = '0 0 0 3px ' + pf.state.brand + '33'; };
+      pf.emailInput.onfocus = function() { this.style.borderColor = pf.state.brand; this.style.boxShadow = '0 0 0 3px ' + pf.state.brand + '33'; };
+      pf.nameInput.onblur = function() { this.style.borderColor = '#e5e7eb'; this.style.boxShadow = 'none'; };
+      pf.emailInput.onblur = function() { this.style.borderColor = '#e5e7eb'; this.style.boxShadow = 'none'; };
+    },
+
+    _postEvent: function(payload, apiUrl) {
+      return fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).then(function(response) {
+        if (!response.ok) return { success: false };
+        return response.text().then(function(text) {
+          try { return JSON.parse(text); } catch (e) { return { success: false }; }
+        });
+      }).catch(function() { return { success: false }; });
+    },
+
     showModal: function(url) {
       // Remove existing modal if any
       if (this.modal) {
@@ -163,12 +294,12 @@
         return;
       }
 
-      // For SignOut, CancelSubscription, DeleteAccount events, show pre-form modal immediately with loading state
-      if ((eventName === 'SignOut' || eventName === 'CancelSubscription' || eventName === 'DeleteAccount')) {
+      // For SignOut, CancelSubscription, DeleteAccount events, show the pre-form instantly
+      var isExitEvent = (eventName === 'SignOut' || eventName === 'CancelSubscription' || eventName === 'DeleteAccount');
+      if (isExitEvent) {
         this.showPreFormModal();
       }
 
-      // Send event to backend
       var payload = {
         company_id: this.companyId,
         event_name: eventName,
@@ -178,147 +309,229 @@
         user_agent: navigator.userAgent
       };
 
-      // Determine API URL from widget script source (cross-origin support)
-      var script = document.currentScript || document.querySelector('script[src*="widget.js"]');
-      var apiUrl;
-      if (script && script.src) {
-        var scriptUrl = new URL(script.src);
-        apiUrl = scriptUrl.origin + '/api/widget/events';
-      } else {
-        apiUrl = (window.location.origin || 'http://localhost:8080') + '/api/widget/events';
-      }
+      var apiUrl = this._getApiOrigin() + '/api/widget/events';
+      var self = this;
+      var sessionPromise = this._postEvent(payload, apiUrl);
 
-      // Use fetch with proper headers for JSON content type
-      console.log('Leaveesy Widget: Sending event to API:', apiUrl);
-      console.log('Leaveesy Widget: Request payload:', payload);
-      fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-        keepalive: true
-      }).then(function(response) {
-        console.log('Leaveesy Widget: Response received, status:', response.status);
-        console.log('Leaveesy Widget: Response headers:', response.headers);
-
-        if (!response.ok) {
-          console.error('Leaveesy Widget: Failed to send event, status:', response.status);
-          if (window.leaveesy.modal) {
-            window.leaveesy.closeModal();
-          }
-          return;
-        }
-
-        // Parse response to get interview session ID
-        return response.text().then(function(text) {
-          console.log('Leaveesy Widget: Raw response text:', text);
-          try {
-            var data = JSON.parse(text);
-            console.log('Leaveesy Widget: Parsed response data:', data);
-            console.log('Leaveesy Widget: Event name:', eventName);
-            console.log('Leaveesy Widget: Has interviewSessionId:', !!data.interviewSessionId);
-            console.log('Leaveesy Widget: interviewSessionId value:', data.interviewSessionId);
-
-            // If this is a SignOut, CancelSubscription, or DeleteAccount event and we got an interview session ID, update pre-form modal
-            if ((eventName === 'SignOut' || eventName === 'CancelSubscription' || eventName === 'DeleteAccount') && data.interviewSessionId) {
-              console.log('Leaveesy Widget: Updating pre-form modal for event:', eventName, 'session:', data.interviewSessionId);
-
-              // Get the leaveesy URL from the script source
-              var script = document.currentScript || document.querySelector('script[src*="widget.js"]');
-              var leaveesyUrl;
-              if (script && script.src) {
-                try {
-                  var scriptUrl = new URL(script.src);
-                  leaveesyUrl = scriptUrl.origin + '/pre-form/' + data.interviewSessionId + '?modal=true';
-                } catch (e) {
-                  console.error('Leaveesy Widget: Failed to parse script URL:', e);
-                  leaveesyUrl = 'https://leaveesy.vercel.app/pre-form/' + data.interviewSessionId + '?modal=true';
-                }
-              } else {
-                leaveesyUrl = 'https://leaveesy.vercel.app/pre-form/' + data.interviewSessionId + '?modal=true';
-              }
-
-              console.log('Leaveesy Widget: Pre-form URL:', leaveesyUrl);
-
-              // Update existing modal with actual pre-form iframe
-              window.leaveesy.updateModalWithIframe(leaveesyUrl);
-            } else if (data.error === 'limit_reached') {
-              // Show upgrade modal instead of pre-form
-              console.log('Leaveesy Widget: Limit reached, showing upgrade modal');
-              window.leaveesy.closeModal();
-              window.leaveesy.showUpgradeModal(data.message, data.planName, data.currentUsage, data.limit);
-            } else {
-              console.log('Leaveesy Widget: Not showing modal - conditions not met');
-              console.log('Leaveesy Widget: eventName:', eventName, 'interviewSessionId:', data.interviewSessionId);
-              if (window.leaveesy.modal) {
-                window.leaveesy.closeModal();
-              }
-            }
-          } catch (parseError) {
-            console.error('Leaveesy Widget: Failed to parse JSON response:', parseError);
-            if (window.leaveesy.modal) {
-              window.leaveesy.closeModal();
-            }
+      if (isExitEvent) {
+        this.pendingSession = sessionPromise;
+        sessionPromise.then(function(res) {
+          // If the plan limit was hit before the user submitted, show the upgrade modal
+          if (res && res.error === 'limit_reached' && self.modal && self.modal === self._pfModal) {
+            self.closeModal();
+            self.showUpgradeModal(res.message, res.planName, res.currentUsage, res.limit);
           }
         });
-      }).catch(function(error) {
-        console.error('Leaveesy Widget: Failed to send event', error);
-        if (window.leaveesy.modal) {
-          window.leaveesy.closeModal();
-        }
-      });
+      }
 
-      console.log('Leaveesy Widget: Tracked event', eventName, payload);
+      console.log('LeaveFix Widget: Tracked event', eventName, payload);
     },
     
     showPreFormModal: function() {
-      // Remove existing modal if any
+      var self = this;
       if (this.modal) {
-        document.body.removeChild(this.modal);
+        try { document.body.removeChild(this.modal); } catch (e) {}
       }
 
       // Hide body scroll
       document.body.style.overflow = 'hidden';
 
-      // Create modal overlay
+      // Use prefetched/cached branding; falls back to clean defaults so the form renders instantly
+      var cfg = this.config || {};
+      var brand = cfg.brand_color || '#2563eb';
+      var formStyle = cfg.pre_form_style || 'professional';
+      var bgStyle = cfg.background_style || 'gradient';
+      var companyName = cfg.company_name || 'Your Company';
+      var textColor = cfg.text_color || '#1f2937';
+      var apiOrigin = this._getApiOrigin();
+      var isCasual = formStyle === 'casual';
+      var isMinimal = formStyle === 'minimal';
+
+      // Modal overlay
       var modal = document.createElement('div');
-      modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:99999;display:flex;align-items:center;justify-content:center;';
+      modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
 
-      // Create modal container
-      var container = document.createElement('div');
-      container.style.cssText = 'background:white;border-radius:16px;max-width:600px;width:90%;height:85vh;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);position:relative;';
+      // Card
+      var card = document.createElement('div');
+      card.style.cssText = 'background:' + (cfg.solid_background_color || (bgStyle === 'none' ? 'transparent' : '#ffffff')) + ';border-radius:' + (isCasual ? '24px' : '16px') + ';max-width:520px;width:100%;padding:32px;box-shadow:' + (isMinimal ? 'none' : '0 25px 50px -12px rgba(0,0,0,0.25)') + ';position:relative;overflow:hidden;box-sizing:border-box;';
 
-      // Add loading spinner
-      var spinner = document.createElement('div');
-      spinner.id = 'leaveesy-loading-spinner';
-      spinner.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%, -50%);';
-      spinner.innerHTML = '<div style="width:40px;height:40px;border:4px solid #f3f3f3;border-top:4px solid #2563eb;border-radius:50%;animation:spin 1s linear infinite;"></div><style>@keyframes spin {0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}</style>';
+      // Brand-tinted background layer
+      var bgLayer = document.createElement('div');
+      bgLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;opacity:0.18;';
+      if (bgStyle !== 'none') {
+        this._applyCardBg(bgLayer, bgStyle, brand);
+      } else {
+        bgLayer.style.display = 'none';
+      }
+      card.appendChild(bgLayer);
 
-      // Create close button
+      var content = document.createElement('div');
+      content.style.cssText = 'position:relative;z-index:1;';
+
+      // Company brand row (logo + name)
+      var brandRow = document.createElement('div');
+      brandRow.style.cssText = 'display:flex;align-items:center;gap:12px;margin-bottom:20px;' + (isMinimal ? 'display:none;' : '');
+
+      var logoBox = document.createElement('div');
+      logoBox.style.cssText = 'width:40px;height:40px;border-radius:8px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;';
+      var logoImg = document.createElement('img');
+      logoImg.style.cssText = 'width:100%;height:100%;object-fit:contain;display:' + (cfg.company_logo ? 'block' : 'none') + ';';
+      if (cfg.company_logo) logoImg.src = cfg.company_logo;
+      var logoInitial = document.createElement('div');
+      logoInitial.style.cssText = 'width:100%;height:100%;display:' + (cfg.company_logo ? 'none' : 'flex') + ';align-items:center;justify-content:center;color:#ffffff;font-weight:700;font-size:14px;background:' + brand + ';';
+      logoInitial.textContent = (companyName.charAt(0) || 'E').toUpperCase();
+      logoBox.appendChild(logoImg);
+      logoBox.appendChild(logoInitial);
+
+      var nameCol = document.createElement('div');
+      nameCol.style.cssText = 'display:flex;flex-direction:column;';
+      var nameText = document.createElement('span');
+      nameText.style.cssText = 'font-size:14px;font-weight:600;color:' + textColor + ';';
+      nameText.textContent = companyName;
+      var exitLabel = document.createElement('span');
+      exitLabel.style.cssText = 'font-size:12px;color:#6b7280;';
+      exitLabel.textContent = 'Exit Interview';
+      nameCol.appendChild(nameText);
+      nameCol.appendChild(exitLabel);
+      brandRow.appendChild(logoBox);
+      brandRow.appendChild(nameCol);
+
+      // Title + description
+      var titleEl = document.createElement('h2');
+      titleEl.style.cssText = 'font-size:' + (isCasual ? '30px' : isMinimal ? '20px' : '24px') + ';font-weight:' + (isMinimal ? '500' : '700') + ';color:' + textColor + ';margin:0 0 8px;line-height:1.25;letter-spacing:-0.02em;';
+      titleEl.textContent = cfg.pre_form_title || "We're sorry to see you go";
+      var descEl = document.createElement('p');
+      descEl.style.cssText = 'font-size:' + (isCasual ? '18px' : isMinimal ? '14px' : '16px') + ';color:' + textColor + ';opacity:0.75;margin:0 0 24px;line-height:1.5;';
+      descEl.textContent = cfg.pre_form_description || 'Help us improve by sharing your feedback';
+
+      // Input builder
+      function makeField(labelText, type, placeholder) {
+        var wrap = document.createElement('div');
+        wrap.style.cssText = 'margin-bottom:16px;';
+        var label = document.createElement('label');
+        label.style.cssText = 'display:block;font-size:14px;font-weight:500;color:' + textColor + ';margin-bottom:6px;';
+        label.textContent = labelText;
+        var input = document.createElement('input');
+        input.type = type;
+        input.placeholder = placeholder;
+        input.style.cssText = 'width:100%;height:48px;padding:0 14px;border:1px solid #e5e7eb;border-radius:' + (isCasual ? '14px' : '8px') + ';font-size:15px;color:' + textColor + ';box-sizing:border-box;outline:none;background:#ffffff;';
+        input.onfocus = function() { this.style.borderColor = brand; this.style.boxShadow = '0 0 0 3px ' + brand + '33'; };
+        input.onblur = function() { this.style.borderColor = '#e5e7eb'; this.style.boxShadow = 'none'; };
+        wrap.appendChild(label);
+        wrap.appendChild(input);
+        return { wrap: wrap, input: input };
+      }
+
+      var nameField = makeField('Your name (optional)', 'text', 'John Doe');
+      var emailField = makeField('Your email (optional)', 'email', 'john@example.com');
+
+      var errEl = document.createElement('p');
+      errEl.style.cssText = 'display:none;font-size:13px;color:#dc2626;margin:0 0 12px;';
+
+      // Start button
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText = 'width:100%;height:48px;border:none;border-radius:' + (isCasual ? '999px' : isMinimal ? '8px' : '8px') + ';background:' + (cfg.button_color || brand) + ';color:' + (cfg.button_text_color || '#ffffff') + ';font-size:' + (isCasual ? '18px' : '15px') + ';font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;transition:opacity 0.15s;';
+      btn.innerHTML = 'Start Conversation <span style="font-size:16px;">&rarr;</span>';
+
+      var footEl = document.createElement('p');
+      footEl.style.cssText = 'text-align:center;font-size:12px;color:#6b7280;margin:16px 0 0;' + (isMinimal ? 'display:none;' : '');
+      footEl.textContent = 'Your responses will help us improve our service';
+
+      content.appendChild(brandRow);
+      content.appendChild(titleEl);
+      content.appendChild(descEl);
+      content.appendChild(nameField.wrap);
+      content.appendChild(emailField.wrap);
+      content.appendChild(errEl);
+      content.appendChild(btn);
+      content.appendChild(footEl);
+      card.appendChild(content);
+
+      // Close button
       var closeBtn = document.createElement('button');
-      closeBtn.innerHTML = '×';
-      closeBtn.style.cssText = 'position:absolute;top:16px;right:16px;background:none;border:none;font-size:28px;cursor:pointer;color:#666;padding:8px;line-height:1;z-index:10;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;transition:background-color 0.2s;';
+      closeBtn.innerHTML = '&times;';
+      closeBtn.setAttribute('aria-label', 'Close');
+      closeBtn.style.cssText = 'position:absolute;top:12px;right:12px;z-index:5;background:none;border:none;font-size:28px;cursor:pointer;color:#666;padding:8px;line-height:1;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;transition:background-color 0.2s;';
       closeBtn.onclick = function() {
-        document.body.removeChild(modal);
-        document.body.style.overflow = '';
-        window.leaveesy.modal = null;
+        self.closeModal();
       };
+      closeBtn.onmouseover = function() { closeBtn.style.backgroundColor = 'rgba(0,0,0,0.05)'; };
+      closeBtn.onmouseout = function() { closeBtn.style.backgroundColor = 'transparent'; };
+      card.appendChild(closeBtn);
 
-      closeBtn.onmouseover = function() {
-        closeBtn.style.backgroundColor = 'rgba(0,0,0,0.05)';
-      };
-
-      closeBtn.onmouseout = function() {
-        closeBtn.style.backgroundColor = 'transparent';
-      };
-
-      // Assemble modal
-      container.appendChild(closeBtn);
-      container.appendChild(spinner);
-      modal.appendChild(container);
+      modal.appendChild(card);
       document.body.appendChild(modal);
       this.modal = modal;
+      this._pfModal = modal;
+
+      // Store refs so late-arriving branding can update the open modal
+      this._pf = {
+        card: card,
+        bgLayer: bgLayer,
+        logoImg: logoImg,
+        logoInitial: logoInitial,
+        nameText: nameText,
+        titleEl: titleEl,
+        descEl: descEl,
+        btn: btn,
+        nameInput: nameField.input,
+        emailInput: emailField.input,
+        state: { brand: brand, textColor: textColor }
+      };
+      // If config was cached, make sure DOM matches it exactly
+      if (this.config) this._pfApply(this.config);
+
+      // Submit: attach name/email to the session, then go straight to the interview
+      var submitting = false;
+      var doStart = function() {
+        if (submitting || self.modal !== modal) return;
+        submitting = true;
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+        btn.style.cursor = 'default';
+        btn.innerHTML = 'Starting Conversation&hellip;';
+        errEl.style.display = 'none';
+
+        var name = nameField.input.value.trim();
+        var email = emailField.input.value.trim();
+
+        Promise.resolve(self.pendingSession).then(function(res) {
+          res = res || {};
+          if (res.interviewSessionId) {
+            var updatePayload = { session_id: res.interviewSessionId };
+            if (name) updatePayload.customer_name = name;
+            if (email) updatePayload.customer_email = email;
+            fetch(apiOrigin + '/api/widget/update-session', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(updatePayload)
+            }).catch(function() {}).then(function() {
+              window.location.href = apiOrigin + '/interview/' + res.interviewSessionId;
+            });
+          } else if (res.error === 'limit_reached') {
+            if (self.modal === modal) {
+              self.closeModal();
+              self.showUpgradeModal(res.message, res.planName, res.currentUsage, res.limit);
+            }
+          } else {
+            errEl.textContent = 'Something went wrong. Please try again.';
+            errEl.style.display = 'block';
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+            btn.innerHTML = 'Start Conversation <span style="font-size:16px;">&rarr;</span>';
+            submitting = false;
+          }
+        });
+      };
+
+      btn.onclick = doStart;
+      nameField.input.onkeydown = function(e) { if (e.key === 'Enter') doStart(); };
+      emailField.input.onkeydown = function(e) { if (e.key === 'Enter') doStart(); };
+
+      // Focus first input for convenience
+      setTimeout(function() { try { nameField.input.focus(); } catch (e) {} }, 50);
     },
 
     updateModalWithIframe: function(url) {
@@ -341,9 +554,11 @@
     
     closeModal: function() {
       if (this.modal) {
-        document.body.removeChild(this.modal);
+        try { document.body.removeChild(this.modal); } catch (e) {}
         document.body.style.overflow = '';
         this.modal = null;
+        this._pfModal = null;
+        this._pf = null;
       }
     },
     
