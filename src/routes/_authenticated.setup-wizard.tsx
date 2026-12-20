@@ -750,39 +750,18 @@ function SetupWizard() {
 <script src="${getWidgetScriptUrl(profile?.company_id || fallbackCompanyId || 'YOUR_COMPANY_ID')}"></script>
 
 <script>
-  // Wait for LeaveFix to be ready before attaching event listeners
-  window.addEventListener('leaveesyReady', function() {
-    console.log('LeaveFix is ready');
-    
-    // Auto-detect buttons by text
-    const buttons = document.querySelectorAll('button, a');
-    buttons.forEach(function(btn) {
-      const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}') {
-        btn.addEventListener('click', function(e) {
-          if (window.leaveesy) {
-            console.log('Tracking ${answers.exitMethod === "cancel-subscription" ? "CancelSubscription" : answers.exitMethod === "delete-account" ? "DeleteAccount" : "SignOut"} event');
-            window.leaveesy.track("${answers.exitMethod === "cancel-subscription" ? "CancelSubscription" : answers.exitMethod === "delete-account" ? "DeleteAccount" : "SignOut"}", { action: "process_started" });
-          }
-        });
-      }
-    });
+  // LeaveFix exit tracking — delegated click listener works on static
+  // sites and SPAs (React/Vue/Next). track() queues until widget loads.
+  document.addEventListener('click', function(e) {
+    if (!window.leaveesy || !window.leaveesy.track) return;
+    var btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
+    if (!btn) return;
+    var buttonText = (btn.textContent || '').trim().toLowerCase();
+    var customText = '${(answers.buttonName || '').toLowerCase()}';
+    if (${widgetButtonMatchers} || (customText !== '' && buttonText === customText)) {
+      window.leaveesy.track("${widgetEventType}", { action: "process_started" });
+    }
   });
-  
-  // Fallback: if LeaveFix is already loaded, attach listeners immediately
-  if (window.leaveesy) {
-    console.log('LeaveFix already loaded');
-    const buttons = document.querySelectorAll('button, a');
-    buttons.forEach(function(btn) {
-      const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}') {
-        btn.addEventListener('click', function(e) {
-          console.log('Tracking ${answers.exitMethod === "cancel-subscription" ? "CancelSubscription" : answers.exitMethod === "delete-account" ? "DeleteAccount" : "SignOut"} event');
-          window.leaveesy.track("${answers.exitMethod === "cancel-subscription" ? "CancelSubscription" : answers.exitMethod === "delete-account" ? "DeleteAccount" : "SignOut"}", { action: "process_started" });
-        });
-      }
-    });
-  }
 </script>`}
               </div>
               <Button
@@ -793,39 +772,18 @@ function SetupWizard() {
 <script src="${getWidgetScriptUrl(profile?.company_id || fallbackCompanyId || 'YOUR_COMPANY_ID')}"></script>
 
 <script>
-  // Wait for LeaveFix to be ready before attaching event listeners
-  window.addEventListener('leaveesyReady', function() {
-    console.log('LeaveFix is ready');
-    
-    // Auto-detect buttons by text
-    const buttons = document.querySelectorAll('button, a');
-    buttons.forEach(function(btn) {
-      const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}') {
-        btn.addEventListener('click', function(e) {
-          if (window.leaveesy) {
-            console.log('Tracking ${answers.exitMethod === "cancel-subscription" ? "CancelSubscription" : answers.exitMethod === "delete-account" ? "DeleteAccount" : "SignOut"} event');
-            window.leaveesy.track("${answers.exitMethod === "cancel-subscription" ? "CancelSubscription" : answers.exitMethod === "delete-account" ? "DeleteAccount" : "SignOut"}", { action: "process_started" });
-          }
-        });
-      }
-    });
+  // LeaveFix exit tracking — delegated click listener works on static
+  // sites and SPAs (React/Vue/Next). track() queues until widget loads.
+  document.addEventListener('click', function(e) {
+    if (!window.leaveesy || !window.leaveesy.track) return;
+    var btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
+    if (!btn) return;
+    var buttonText = (btn.textContent || '').trim().toLowerCase();
+    var customText = '${(answers.buttonName || '').toLowerCase()}';
+    if (${widgetButtonMatchers} || (customText !== '' && buttonText === customText)) {
+      window.leaveesy.track("${widgetEventType}", { action: "process_started" });
+    }
   });
-  
-  // Fallback: if LeaveFix is already loaded, attach listeners immediately
-  if (window.leaveesy) {
-    console.log('LeaveFix already loaded');
-    const buttons = document.querySelectorAll('button, a');
-    buttons.forEach(function(btn) {
-      const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}') {
-        btn.addEventListener('click', function(e) {
-          console.log('Tracking ${answers.exitMethod === "cancel-subscription" ? "CancelSubscription" : answers.exitMethod === "delete-account" ? "DeleteAccount" : "SignOut"} event');
-          window.leaveesy.track("${answers.exitMethod === "cancel-subscription" ? "CancelSubscription" : answers.exitMethod === "delete-account" ? "DeleteAccount" : "SignOut"}", { action: "process_started" });
-        });
-      }
-    });
-  }
 </script>`)}
               >
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -1140,39 +1098,18 @@ function SetupWizard() {
 <script src="${getWidgetScriptUrl(profile?.company_id || fallbackCompanyId || 'YOUR_COMPANY_ID')}"></script>
 
 <script>
-  // Wait for LeaveFix to be ready before attaching event listeners
-  window.addEventListener('leaveesyReady', function() {
-    console.log('LeaveFix is ready');
-    
-    // Auto-detect buttons by text
-    const buttons = document.querySelectorAll('button, a');
-    buttons.forEach(function(btn) {
-      const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}' || ${widgetButtonMatchers}) {
-        btn.addEventListener('click', function(e) {
-          if (window.leaveesy) {
-            console.log('Tracking event');
-            window.leaveesy.track("${widgetEventType}", { action: "process_started" });
-          }
-        });
-      }
-    });
+  // LeaveFix exit tracking — delegated click listener works on static
+  // sites and SPAs (React/Vue/Next). track() queues until widget loads.
+  document.addEventListener('click', function(e) {
+    if (!window.leaveesy || !window.leaveesy.track) return;
+    var btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
+    if (!btn) return;
+    var buttonText = (btn.textContent || '').trim().toLowerCase();
+    var customText = '${(answers.buttonName || '').toLowerCase()}';
+    if (${widgetButtonMatchers} || (customText !== '' && buttonText === customText)) {
+      window.leaveesy.track("${widgetEventType}", { action: "process_started" });
+    }
   });
-  
-  // Fallback: if LeaveFix is already loaded, attach listeners immediately
-  if (window.leaveesy) {
-    console.log('LeaveFix already loaded');
-    const buttons = document.querySelectorAll('button, a');
-    buttons.forEach(function(btn) {
-      const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}' || ${widgetButtonMatchers}) {
-        btn.addEventListener('click', function(e) {
-          console.log('Tracking event');
-          window.leaveesy.track("${widgetEventType}", { action: "process_started" });
-        });
-      }
-    });
-  }
 </script>`}
                 </div>
                 <Button
@@ -1183,30 +1120,18 @@ function SetupWizard() {
 <script src="${getWidgetScriptUrl(profile?.company_id || fallbackCompanyId || 'YOUR_COMPANY_ID')}"></script>
 
 <script>
-  window.addEventListener('leaveesyReady', function() {
-    const buttons = document.querySelectorAll('button, a');
-    buttons.forEach(function(btn) {
-      const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}' || ${widgetButtonMatchers}) {
-        btn.addEventListener('click', function(e) {
-          if (window.leaveesy) {
-            window.leaveesy.track("${widgetEventType}", { action: "process_started" });
-          }
-        });
-      }
-    });
+  // LeaveFix exit tracking — delegated click listener works on static
+  // sites and SPAs (React/Vue/Next). track() queues until widget loads.
+  document.addEventListener('click', function(e) {
+    if (!window.leaveesy || !window.leaveesy.track) return;
+    var btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
+    if (!btn) return;
+    var buttonText = (btn.textContent || '').trim().toLowerCase();
+    var customText = '${(answers.buttonName || '').toLowerCase()}';
+    if (${widgetButtonMatchers} || (customText !== '' && buttonText === customText)) {
+      window.leaveesy.track("${widgetEventType}", { action: "process_started" });
+    }
   });
-  if (window.leaveesy) {
-    const buttons = document.querySelectorAll('button, a');
-    buttons.forEach(function(btn) {
-      const buttonText = btn.textContent?.trim().toLowerCase();
-      if (buttonText === '${answers.buttonName.toLowerCase()}' || ${widgetButtonMatchers}) {
-        btn.addEventListener('click', function(e) {
-          window.leaveesy.track("${widgetEventType}", { action: "process_started" });
-        });
-      }
-    });
-  }
 </script>`)}
                 >
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}

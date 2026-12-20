@@ -19,32 +19,15 @@ function InstallPage() {
   const snippet = `<!-- LeaveFix Global Tracking Script Tag -->
 <script src="${getWidgetScriptUrl(company?.id ?? "your-company-id")}"></script>
 <script>
-  // Wait for LeaveFix to be ready before attaching event listeners
-  window.addEventListener('leaveesyReady', function() {
-    console.log('LeaveFix is ready');
-
-    const signoutBtn = document.querySelector('[data-LeaveFix="signout"]') || document.getElementById('signout-btn');
-    if (signoutBtn) {
-      signoutBtn.addEventListener('click', function(e) {
-        if (window.leaveesy) {
-          console.log('Tracking SignOut event');
-          window.leaveesy.track("SignOut", { action: "process_started" });
-        }
-      });
+  // LeaveFix exit tracking — delegated click listener works on static
+  // sites and SPAs (React/Vue/Next). track() queues until widget loads.
+  document.addEventListener('click', function(e) {
+    if (!window.leaveesy || !window.leaveesy.track) return;
+    var btn = e.target && e.target.closest ? e.target.closest('[data-LeaveFix="signout"], #signout-btn') : null;
+    if (btn) {
+      window.leaveesy.track("SignOut", { action: "process_started" });
     }
   });
-
-  // Fallback: if LeaveFix is already loaded, attach listeners immediately
-  if (window.leaveesy) {
-    console.log('LeaveFix already loaded');
-    const signoutBtn = document.querySelector('[data-LeaveFix="signout"]') || document.getElementById('signout-btn');
-    if (signoutBtn) {
-      signoutBtn.addEventListener('click', function(e) {
-        console.log('Tracking SignOut event');
-        window.leaveesy.track("SignOut", { action: "process_started" });
-      });
-    }
-  }
 </script>`;
 
   return (

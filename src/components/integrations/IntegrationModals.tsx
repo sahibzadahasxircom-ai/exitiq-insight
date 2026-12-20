@@ -406,7 +406,28 @@ function WebhookModal({ integrationId, onClose }: { integrationId: string | null
 
 function WidgetModal({ integrationId, onClose }: { integrationId: string | null; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
-  const snippet = `<script src="${getWidgetScriptUrl(integrationId || 'your-company-id')}"></script>`;
+  const snippet = `<!-- LeaveFix Widget Script -->
+<script src="${getWidgetScriptUrl(integrationId || 'your-company-id')}"></script>
+
+<script>
+  // LeaveFix exit tracking — delegated click listener works on static
+  // sites and SPAs (React/Vue/Next). track() queues until widget loads.
+  document.addEventListener('click', function(e) {
+    if (!window.leaveesy || !window.leaveesy.track) return;
+    var btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
+    if (!btn) return;
+    var buttonText = (btn.textContent || '').trim().toLowerCase();
+    var eventMap = {
+      'sign out': 'SignOut', 'log out': 'SignOut', 'logout': 'SignOut',
+      'delete account': 'DeleteAccount', 'remove account': 'DeleteAccount', 'close account': 'DeleteAccount',
+      'cancel subscription': 'CancelSubscription', 'cancel plan': 'CancelSubscription', 'cancel account': 'CancelSubscription'
+    };
+    var eventType = eventMap[buttonText];
+    if (eventType) {
+      window.leaveesy.track(eventType, { action: 'process_started' });
+    }
+  });
+</script>`;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(snippet);
