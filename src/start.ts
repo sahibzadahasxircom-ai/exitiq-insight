@@ -383,6 +383,14 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
       try {
         const body = await request.json();
         
+        // Browser clients (Origin/Referer/Sec-Fetch headers) get an HTML redirect
+        // page to the pre-form/interview; server-to-server callers get JSON
+        const wantsHtml = Boolean(
+          request.headers.get('origin') ||
+          request.headers.get('referer') ||
+          request.headers.get('sec-fetch-mode')
+        );
+        
         const { createClient } = await import('@supabase/supabase-js');
         const supabaseUrl = process.env.VITE_SUPABASE_URL!;
         const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -401,7 +409,7 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
         // Verify company exists
         const { data: company, error: companyError } = await supabase
           .from("companies")
-          .select("id, webhook_secret")
+          .select("id, webhook_secret, company_name, company_logo, brand_color")
           .eq("id", companyId)
           .single();
         
@@ -411,6 +419,29 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
             headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
           });
         }
+
+        // Branded HTML page helper for browser-based webhook calls
+        const brandColor = company.brand_color || '#2563eb';
+        const companyName = company.company_name || 'LeaveFix';
+        const companyLogo = company.company_logo || null;
+        const htmlPage = (title: string, message: string, targetUrl: string | null, status = 200) => {
+          const headBits = targetUrl
+            ? `<meta http-equiv="refresh" content="1;url=${targetUrl}"><script>setTimeout(function(){window.location.href=${JSON.stringify(targetUrl)}},800);</script>`
+            : '';
+          const btn = targetUrl
+            ? `<a class="btn" href="${targetUrl}" style="background:${brandColor}">Continue to interview</a>`
+            : '';
+          const fallback = targetUrl
+            ? `<p style="margin-top:16px;font-size:12px"><a href="${targetUrl}" style="color:#6b7280">Click here if you are not redirected automatically</a></p>`
+            : '';
+          return new Response(`<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${companyName}</title>${headBits}
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#1f2937}.card{background:#fff;border-radius:16px;padding:40px;max-width:420px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}.logo{max-height:44px;max-width:160px;margin-bottom:16px}h1{font-size:20px;margin:0 0 8px}p{color:#6b7280;font-size:14px;margin:0 0 20px;line-height:1.5}.btn{display:inline-block;color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}</style>
+</head><body><div class="card">${companyLogo ? `<img class="logo" src="${companyLogo}" alt="${companyName}">` : ''}<h1>${title}</h1><p>${message}</p>${btn}${fallback}</div></body></html>`, {
+            status,
+            headers: { 'Content-Type': 'text/html; charset=utf-8', 'Access-Control-Allow-Origin': '*' },
+          });
+        };
 
         // Log the webhook event
         console.log("Webhook event received:", {
@@ -459,6 +490,9 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
             
             if (currentUsage >= limit) {
               console.log(`Company ${companyId} has reached monthly limit (${limit} interviews)`);
+              if (wantsHtml) {
+                return htmlPage('Limit Reached', 'Monthly interview limit reached. Please upgrade your plan to continue.', null);
+              }
               return new Response(JSON.stringify({ 
                 success: false, 
                 error: "limit_reached",
@@ -553,6 +587,23 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
 
         if (integrationUpdateError) {
           console.error("Failed to update webhook integration status:", integrationUpdateError);
+        }
+
+        // Browser clients get redirected to the branded pre-form (or straight
+        // to the interview when the payload already has a real customer email)
+        if (wantsHtml) {
+          if (interviewSessionId) {
+            const hasCustomerEmail = Boolean(body.data?.customer_email);
+            const target = hasCustomerEmail
+              ? `${url.origin}/interview/${interviewSessionId}`
+              : `${url.origin}/pre-form/${interviewSessionId}`;
+            return htmlPage(
+              'Continue to your exit interview',
+              'Thanks for letting us know. Please share a few quick thoughts to help us improve.',
+              target
+            );
+          }
+          return htmlPage('Event Received', 'Thanks — we received your event.', null);
         }
 
         return new Response(JSON.stringify({ 
