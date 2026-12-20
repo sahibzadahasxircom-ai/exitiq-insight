@@ -876,6 +876,10 @@ function SetupWizard() {
                     console.error("Failed to store integration:", error);
                     toast.error("Failed to store integration. Please try again.");
                   } else {
+                    await supabase
+                      .from("companies")
+                      .update({ setup_completed: true })
+                      .eq("id", companyId);
                     toast.success("Integration verified successfully! We received your event.");
                     setStep("complete");
                   }
@@ -1025,6 +1029,10 @@ function SetupWizard() {
                     console.error("Failed to store integration:", error);
                     toast.error("Failed to store integration. Please try again.");
                   } else {
+                    await supabase
+                      .from("companies")
+                      .update({ setup_completed: true })
+                      .eq("id", companyId);
                     toast.success("Webhook verified successfully! We received your event.");
                     setStep("complete");
                   }
@@ -1275,6 +1283,10 @@ function SetupWizard() {
                       ignoreDuplicates: false,
                     });
 
+                  await supabase
+                    .from("companies")
+                    .update({ setup_completed: true })
+                    .eq("id", companyId);
                   toast.success("Both integrations verified successfully! We received your events.");
                   setStep("complete");
                 } else {

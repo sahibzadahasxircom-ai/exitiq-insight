@@ -126,14 +126,17 @@ function Integrations() {
       // - listening_for_events: setup done AND a real event was received
       const integrationTypes = ['javascript', 'webhook'];
       const integrationList: IntegrationData[] = integrationTypes.map((type) => {
-        const isSetupComplete = company.setup_completed && company.integration_type === type;
         const row = rowByType[type];
-        // Prefer the per-type integrations.last_event_at / connected status;
-        // fall back to companies.last_event_at only when no per-type row exists yet
+        // Configured if setup was completed for this type OR an integrations
+        // row exists (created by Start Verification or by a received event)
+        const isConfigured = Boolean(row) || (company.setup_completed && company.integration_type === type);
+        // Real verification: an actual event must have been received on this channel.
+        // Accept per-type last_event_at or a connected status; fall back to
+        // companies.last_event_at only when no per-type row exists yet
         const hasEvent = row
           ? (Boolean(row.last_event_at) || row.status === "connected")
-          : Boolean(company.last_event_at);
-        const status = !isSetupComplete
+          : (isConfigured && Boolean(company.last_event_at));
+        const status = !isConfigured
           ? "not_connected"
           : hasEvent
             ? "listening_for_events"
