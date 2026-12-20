@@ -22,6 +22,18 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 const corsMiddleware = createMiddleware().server(async ({ request, next }): Promise<Response> => {
   const url = new URL(request.url);
   
+  // CORS preflight for the billing webhook endpoint (browser clients / testing)
+  if (url.pathname === '/api/webhook' && request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
+      },
+    });
+  }
+
   // Add CORS headers for widget API endpoints
   const widgetApiPaths = ['/api/widget/events', '/api/widget/config', '/api/widget/update-session'];
   if (widgetApiPaths.includes(url.pathname)) {
@@ -362,7 +374,7 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
       }
     }
     
-    return new Response('Method Not Allowed', { status: 405 });
+    return new Response('Method Not Allowed', { status: 405, headers: { 'Access-Control-Allow-Origin': '*' } });
   }
 
   // Handle webhook events from billing platforms
@@ -382,7 +394,7 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
         if (!companyId) {
           return new Response(JSON.stringify({ success: false, error: "Missing company_id" }), {
             status: 400,
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
           });
         }
 
@@ -396,7 +408,7 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
         if (companyError || !company) {
           return new Response(JSON.stringify({ success: false, error: "Invalid company ID" }), {
             status: 200,
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
           });
         }
 
@@ -456,7 +468,7 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
                 planName: plan?.name || "Free"
               }), {
                 status: 200,
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
               });
             }
           }
@@ -548,18 +560,18 @@ const corsMiddleware = createMiddleware().server(async ({ request, next }): Prom
           interviewSessionId: interviewSessionId 
         }), {
           status: 200,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
         });
       } catch (error) {
         console.error("Webhook error:", error);
         return new Response(JSON.stringify({ success: false, error: "Internal server error" }), {
           status: 500,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
         });
       }
     }
     
-    return new Response('Method Not Allowed', { status: 405 });
+    return new Response('Method Not Allowed', { status: 405, headers: { 'Access-Control-Allow-Origin': '*' } });
   }
   
   return await next();
@@ -580,7 +592,7 @@ const paddleWebhookMiddleware = createMiddleware().server(async ({ request, next
           console.error('PADDLE_WEBHOOK_SECRET not set');
           return new Response(JSON.stringify({ error: 'Webhook secret not configured' }), {
             status: 500,
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
           });
         }
         
@@ -600,7 +612,7 @@ const paddleWebhookMiddleware = createMiddleware().server(async ({ request, next
           console.error('Paddle webhook signature verification failed:', error);
           return new Response(JSON.stringify({ error: 'Invalid signature' }), {
             status: 401,
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
           });
         }
         
@@ -698,18 +710,18 @@ const paddleWebhookMiddleware = createMiddleware().server(async ({ request, next
         
         return new Response(JSON.stringify({ success: true }), {
           status: 200,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
         });
       } catch (error) {
         console.error('Paddle webhook error:', error);
         return new Response(JSON.stringify({ error: 'Internal server error' }), {
           status: 500,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
         });
       }
     }
     
-    return new Response('Method Not Allowed', { status: 405 });
+    return new Response('Method Not Allowed', { status: 405, headers: { 'Access-Control-Allow-Origin': '*' } });
   }
   
   return await next();
