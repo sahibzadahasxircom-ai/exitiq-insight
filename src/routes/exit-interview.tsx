@@ -409,7 +409,7 @@ function DemoPlayer() {
       <header className="border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/leaveesy.png" alt="LeaveFix" className="h-14 w-auto object-contain" />
+            <img src="/leaveesy.png" alt="LeaveFix" className="h-11 w-auto object-contain" />
           </Link>
           <Link to="/">
             <Button variant="ghost" size="sm" className="gap-1.5">
