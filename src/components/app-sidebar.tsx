@@ -104,12 +104,12 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border pb-0 -mt-8">
+      <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
         <Link to="/" className="flex items-center gap-2">
           <img src="/leaveesy.png" alt="LeaveFix" className="h-6 w-auto max-w-[120px] object-contain group-data-[collapsible=icon]:hidden md:h-7 md:max-w-[140px]" />
         </Link>
       </SidebarHeader>
-      <SidebarContent className="-mt-6">
+      <SidebarContent className="pt-2">
         <SidebarGroup>
           <SidebarGroupLabel>Intelligence</SidebarGroupLabel>
           <SidebarGroupContent>
