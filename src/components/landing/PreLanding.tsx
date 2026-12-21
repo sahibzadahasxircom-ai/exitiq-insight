@@ -510,7 +510,7 @@ export const PreLanding: React.FC = () => {
                 src="/leavefix.png"
                 alt="LeaveFix"
                 referrerPolicy="no-referrer"
-                className="w-[152px] h-[152px] sm:w-[220px] sm:h-[220px] max-w-none object-contain mix-blend-multiply select-none translate-y-[10px] sm:translate-y-[14px]"
+                className="h-[26px] sm:h-[38px] w-auto max-w-none object-contain select-none"
               />
             </span>
           </h2>

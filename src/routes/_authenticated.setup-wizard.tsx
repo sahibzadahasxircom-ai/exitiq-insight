@@ -238,7 +238,7 @@ function SetupWizard() {
     { id: "chargebee", label: "Chargebee" },
     { id: "flutterwave", label: "Flutterwave" },
     { id: "other", label: "Other" },
-    { id: "none", label: "None (Custom Backend)" },
+    { id: "none", label: "My own custom backend" },
   ];
 
   const billingPlatformLabel = () => {
@@ -488,11 +488,11 @@ function SetupWizard() {
   const renderBillingPlatform = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold mb-2">Which billing platform do you use?</h2>
-        <p className="text-sm text-muted-foreground">Select your subscription management platform</p>
+        <h2 className="text-xl font-bold mb-2">Billing platform — or your own backend?</h2>
+        <p className="text-sm text-muted-foreground">Pick your subscription platform, or choose custom if you handle billing yourself</p>
       </div>
       <div className="grid grid-cols-1 gap-3">
-        {billingPlatforms.map((platform) => (
+        {billingPlatforms.filter((p) => p.id !== 'none').map((platform) => (
           <button
             key={platform.id}
             onClick={() => setAnswers({ ...answers, billingPlatform: platform.id })}
@@ -503,6 +503,27 @@ function SetupWizard() {
             }`}
           >
             <div className="font-medium">{platform.label}</div>
+          </button>
+        ))}
+
+        <div className="flex items-center gap-3 py-1">
+          <div className="h-px flex-1 bg-border" />
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">or use your own</span>
+          <div className="h-px flex-1 bg-border" />
+        </div>
+
+        {billingPlatforms.filter((p) => p.id === 'none').map((platform) => (
+          <button
+            key={platform.id}
+            onClick={() => setAnswers({ ...answers, billingPlatform: platform.id })}
+            className={`p-4 rounded-lg border text-left transition-all ${
+              answers.billingPlatform === platform.id
+                ? "border-primary bg-primary/5"
+                : "border-border hover:border-primary/50 hover:bg-muted/50"
+            }`}
+          >
+            <div className="font-medium">{platform.label}</div>
+            <div className="text-xs text-muted-foreground mt-1">No Stripe/Paddle? No problem — track button clicks with the widget or send events from your own backend.</div>
           </button>
         ))}
       </div>

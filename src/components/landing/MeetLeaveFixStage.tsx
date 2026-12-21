@@ -649,7 +649,7 @@ export const MeetLeaveFixStage: React.FC = () => {
             src={LOGO_SRC}
             alt="LeaveFix"
             referrerPolicy="no-referrer"
-            className="w-[172px] h-[172px] sm:w-[228px] sm:h-[228px] max-w-none object-contain mix-blend-multiply select-none translate-y-[11px] sm:translate-y-[15px]"
+            className="h-[30px] sm:h-[40px] w-auto max-w-none object-contain select-none"
           />
         </div>
         <p className="mt-2 font-display text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
@@ -1068,7 +1068,7 @@ export const MeetLeaveFixStage: React.FC = () => {
               src={LOGO_SRC}
               alt="LeaveFix"
               referrerPolicy="no-referrer"
-              className="w-[126px] h-[126px] sm:w-[162px] sm:h-[162px] max-w-none object-contain mix-blend-multiply select-none translate-y-[8px] sm:translate-y-[10px]"
+              className="h-[24px] sm:h-[30px] w-auto max-w-none object-contain select-none"
             />
           </div>
           <span className="font-display text-lg sm:text-2xl font-bold text-slate-900">

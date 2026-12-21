@@ -106,7 +106,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border pb-0 -mt-8">
         <Link to="/" className="flex items-center gap-2">
-          <img src="/leaveesy.png" alt="LeaveFix" className="h-8 w-auto object-contain md:h-32" />
+          <img src="/leaveesy.png" alt="LeaveFix" className="h-8 w-auto object-contain md:h-10" />
         </Link>
       </SidebarHeader>
       <SidebarContent className="-mt-6">

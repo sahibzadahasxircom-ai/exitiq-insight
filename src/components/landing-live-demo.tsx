@@ -296,7 +296,7 @@ export function LandingLiveDemo() {
               <div className="border-b border-slate-200 bg-white px-6 py-4">
                 <div className="flex items-center justify-between max-w-3xl mx-auto">
                   <div className="flex items-center gap-2">
-                    <img src="/leaveesy.png" alt="LeaveFix" className="h-16 w-auto object-contain" />
+                    <img src="/leaveesy.png" alt="LeaveFix" className="h-9 w-auto object-contain" />
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
@@ -311,7 +311,7 @@ export function LandingLiveDemo() {
                     <div key={i} className={`flex items-start gap-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                       {msg.role === "ai" && (
                         <div className="flex flex-col items-center gap-1">
-                          <img src="/leaveesy.png" alt="LeaveFix" className="h-14 w-auto object-contain" />
+                          <img src="/leaveesy.png" alt="LeaveFix" className="h-8 w-auto object-contain" />
                           <span className="text-[10px] text-slate-500">LeaveFix</span>
                         </div>
                       )}
@@ -335,7 +335,7 @@ export function LandingLiveDemo() {
                   {typing && (
                     <div className="flex items-start gap-2 justify-start">
                       <div className="flex flex-col items-center gap-1">
-                        <img src="/leaveesy.png" alt="LeaveFix" className="h-14 w-auto object-contain" />
+                        <img src="/leaveesy.png" alt="LeaveFix" className="h-8 w-auto object-contain" />
                         <span className="text-[10px] text-slate-500">LeaveFix</span>
                       </div>
                       <div className="rounded-xl rounded-tl-md bg-white border border-slate-200 px-4 py-3">
@@ -459,7 +459,7 @@ export function LandingLiveDemo() {
             <div className="h-full flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between mb-4 px-2 shrink-0">
-                <img src="/leaveesy.png" alt="LeaveFix" className="h-14 w-auto object-contain" />
+                <img src="/leaveesy.png" alt="LeaveFix" className="h-8 w-auto object-contain" />
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-slate-500">Last 30 days</span>
                   <div className="h-6 w-6 rounded-full bg-slate-300" />

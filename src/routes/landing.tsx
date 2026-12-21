@@ -29,7 +29,7 @@ function Landing() {
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-6">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/leaveesy.png" alt="LeaveFix" className="h-8 w-auto object-contain md:h-32" />
+            <img src="/leaveesy.png" alt="LeaveFix" className="h-8 w-auto object-contain md:h-12" />
           </Link>
           <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
             <a href="#how-it-works" className="hover:text-foreground transition-colors">How it works</a>

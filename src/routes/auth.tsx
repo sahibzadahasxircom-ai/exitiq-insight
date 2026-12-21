@@ -53,7 +53,7 @@ function AuthPage() {
     <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
       <div className="w-full max-w-md">
         <Link to="/" className="mb-4 flex items-center justify-center gap-2">
-          <img src="/leaveesy.png" alt="LeaveFix" className="h-32 w-auto object-contain" />
+          <img src="/leaveesy.png" alt="LeaveFix" className="h-16 w-auto object-contain" />
         </Link>
 
         <div className="rounded-xl border border-border bg-card p-6 shadow-soft">
