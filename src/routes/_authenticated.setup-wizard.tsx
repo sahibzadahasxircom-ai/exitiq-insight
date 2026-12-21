@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
-import { ArrowRight, CheckCircle2, Loader2, Copy, Check } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, Copy, Check, AlertTriangle } from "lucide-react";
 import { getWidgetScriptUrl, getWebhookUrl } from "@/lib/config";
 import { createCompanyFn, linkUserToCompanyFn } from "@/lib/company.server";
 
@@ -38,6 +38,7 @@ function SetupWizard() {
     exitMethod: "",
     billingPlatform: "",
     buttonName: "",
+    buttonNames: [] as string[],
   });
 
   // Check if user already has verified integrations and redirect
@@ -530,113 +531,145 @@ function SetupWizard() {
     </div>
   );
 
-  const getButtonNameOptions = () => {
-    if (answers.exitMethod === "cancel-subscription") {
-      return [
-        { id: "cancel-subscription", label: "Cancel Subscription" },
-        { id: "delete-account", label: "Delete Account" },
-        { id: "other", label: "Other (Custom)" },
-      ];
-    } else if (answers.exitMethod === "sign-out" || answers.exitMethod === "delete-account") {
-      return [
-        { id: "sign-out", label: "Sign Out" },
-        { id: "log-out", label: "Log Out" },
-        { id: "delete-account", label: "Delete Account" },
-        { id: "other", label: "Other (Custom)" },
-      ];
-    } else if (answers.exitMethod === "all") {
-      // For "all", we'll show two separate selections
-      return [
-        { id: "sign-out", label: "Sign Out / Log Out" },
-        { id: "cancel-subscription", label: "Cancel Subscription" },
-        { id: "other", label: "Other (Custom)" },
-      ];
-    }
-    return [
-      { id: "sign-out", label: "Sign Out" },
-      { id: "log-out", label: "Log Out" },
-      { id: "cancel-account", label: "Cancel Account" },
-      { id: "remove-account", label: "Remove Account" },
-      { id: "cancel-plan", label: "Cancel Plan" },
-      { id: "cancel-subscription", label: "Cancel Subscription" },
-      { id: "delete-account", label: "Delete Account" },
-      { id: "other", label: "Other (Custom)" },
-    ];
+  // Common button labels grouped by exit family — users can pick several
+  // since real products label these buttons differently
+  const getButtonNameSuggestions = () => {
+    const signOut = ["Sign Out", "Log Out", "Logout", "Signout", "End Session"];
+    const deleteAccount = ["Delete Account", "Delete My Account", "Remove Account", "Close Account", "Deactivate Account", "Erase My Data"];
+    const cancel = ["Cancel Subscription", "Cancel Plan", "Cancel Account", "End Subscription", "Stop Subscription", "Unsubscribe", "Cancel Membership"];
+    if (answers.exitMethod === "cancel-subscription") return cancel;
+    if (answers.exitMethod === "delete-account") return deleteAccount;
+    if (answers.exitMethod === "sign-out") return signOut;
+    return [...new Set([...signOut, ...deleteAccount, ...cancel])];
   };
 
-  const renderButtonName = () => (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold mb-2">What's the text on your button?</h2>
-        <p className="text-sm text-muted-foreground">
-          {answers.exitMethod === "all"
-            ? "Select the button text for Sign Out / Log Out (we'll also track Cancel Subscription and Delete Account)"
-            : answers.exitMethod === "cancel-subscription"
-            ? "Select the button text that users click to cancel"
-            : answers.exitMethod === "delete-account"
-            ? "Select the button text that users click to delete"
-            : "Select the button text that users click to sign out"}
-        </p>
-      </div>
-      <div className="grid grid-cols-1 gap-3">
-        {getButtonNameOptions().map((option) => (
-          <button
-            key={option.id}
-            onClick={() => {
-              if (option.id === "other") {
-                setAnswers({ ...answers, buttonName: "" });
-              } else {
-                setAnswers({ ...answers, buttonName: option.label });
-              }
-            }}
-            className={`p-4 rounded-lg border text-left transition-all ${
-              answers.buttonName === option.label || (option.id === "other" && (answers.buttonName === "" || answers.buttonName === customButtonName))
-                ? "border-primary bg-primary/5"
-                : "border-border hover:border-primary/50 hover:bg-muted/50"
-            }`}
-          >
-            <div className="font-medium">{option.label}</div>
-          </button>
-        ))}
-      </div>
-      {(answers.buttonName === "" || answers.buttonName === customButtonName) && (
+  const renderButtonName = () => {
+    const suggestions = getButtonNameSuggestions();
+    const selected = answers.buttonNames || [];
+    // Custom names the user added that aren't in the suggestion list
+    const customNames = selected.filter((n) => !suggestions.includes(n));
+
+    const toggleButtonName = (name: string) => {
+      setAnswers({
+        ...answers,
+        buttonNames: selected.includes(name)
+          ? selected.filter((n) => n !== name)
+          : [...selected, name],
+      });
+    };
+
+    const addCustomButtonName = () => {
+      const value = customButtonName.trim();
+      if (!value) return;
+      if (!selected.some((n) => n.toLowerCase() === value.toLowerCase())) {
+        setAnswers({ ...answers, buttonNames: [...selected, value] });
+      }
+      setCustomButtonName("");
+    };
+
+    const namesToSubmit = () => {
+      const names = [...selected];
+      const value = customButtonName.trim();
+      if (value && !names.some((n) => n.toLowerCase() === value.toLowerCase())) {
+        names.push(value);
+      }
+      return names;
+    };
+
+    return (
+      <div className="space-y-6">
         <div>
-          <Label htmlFor="custom-button-name">Custom button text</Label>
-          <input
-            id="custom-button-name"
-            type="text"
-            value={customButtonName}
-            onChange={(e) => setCustomButtonName(e.target.value)}
-            placeholder="e.g., Close Account"
-            className="w-full mt-2 px-3 py-2 border rounded-md"
-          />
+          <h2 className="text-xl font-bold mb-2">Which button texts should LeaveFix track?</h2>
+          <p className="text-sm text-muted-foreground">
+            Select every button label your customers might click — you can pick more than one.
+          </p>
         </div>
-      )}
-      <div className="flex justify-between">
-        <Button variant="outline" onClick={() => {
-          // Go back to billing-platform if we came from there, otherwise go to exit-method
-          if (configureType !== 'javascript' && (answers.exitMethod === "all" || answers.exitMethod === "cancel-subscription")) {
-            setStep("billing-platform");
-          } else {
-            setStep("exit-method");
-          }
-        }}>
-          Back
-        </Button>
-        <Button
-          onClick={() => {
-            if (answers.buttonName === "" && customButtonName) {
-              setAnswers({ ...answers, buttonName: customButtonName });
+
+        <div className="rounded-lg border-2 border-amber-400 bg-amber-50 p-4 flex gap-3">
+          <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="text-sm">
+            <p className="font-semibold text-amber-900">Important — accuracy matters</p>
+            <p className="text-amber-800 mt-1">
+              Select the <strong>exact text</strong> shown on your buttons (e.g. "Cancel Subscription", not just "Cancel").
+              If you're not sure, select <strong>all variations</strong> — LeaveFix tracks every option you pick.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {[...suggestions, ...customNames].map((name) => {
+            const isSelected = selected.includes(name);
+            return (
+              <button
+                key={name}
+                type="button"
+                onClick={() => toggleButtonName(name)}
+                className={`px-3.5 py-2 rounded-full border text-sm font-medium transition-all ${
+                  isSelected
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background hover:border-primary/50 text-foreground"
+                }`}
+              >
+                {name}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="custom-button-name">Don't see your button text? Add it:</Label>
+          <div className="flex gap-2">
+            <input
+              id="custom-button-name"
+              type="text"
+              value={customButtonName}
+              onChange={(e) => setCustomButtonName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addCustomButtonName();
+                }
+              }}
+              placeholder="e.g., Close Account"
+              className="flex-1 px-3 py-2 border rounded-md"
+            />
+            <Button type="button" variant="outline" onClick={addCustomButtonName} disabled={!customButtonName.trim()}>
+              Add
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {selected.length === 0
+              ? "No button texts selected yet."
+              : `${selected.length} button text${selected.length === 1 ? "" : "s"} selected — LeaveFix will track all of them.`}
+          </p>
+        </div>
+
+        <div className="flex justify-between">
+          <Button variant="outline" onClick={() => {
+            // Go back to billing-platform if we came from there, otherwise go to exit-method
+            if (configureType !== 'javascript' && (answers.exitMethod === "all" || answers.exitMethod === "cancel-subscription")) {
+              setStep("billing-platform");
+            } else {
+              setStep("exit-method");
             }
-            setStep("recommendation");
-          }}
-          disabled={!answers.buttonName && !customButtonName}
-        >
-          Continue <ArrowRight className="ml-2 h-4 w-4" />
-        </Button>
+          }}>
+            Back
+          </Button>
+          <Button
+            onClick={() => {
+              const names = namesToSubmit();
+              if (names.length === 0) return;
+              setAnswers({ ...answers, buttonNames: names, buttonName: names[0] });
+              setStep("recommendation");
+            }}
+            disabled={selected.length === 0 && !customButtonName.trim()}
+          >
+            Continue <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const renderRecommendation = () => (
     <div className="space-y-6">
@@ -708,18 +741,70 @@ function SetupWizard() {
       ? "DeleteAccount" : "SignOut";
     const widgetEventLabel = widgetEventType === "CancelSubscription" ? "Cancel Subscription"
       : widgetEventType === "DeleteAccount" ? "Delete Account" : "Sign Out / Delete Account";
-    const widgetButtonMatchers = (answers.exitMethod === "all"
-      ? ["sign out", "log out", "delete account", "cancel subscription", "cancel plan", "cancel account"]
-      : answers.exitMethod === "cancel-subscription"
-      ? ["cancel subscription", "cancel plan", "cancel account"]
-      : answers.exitMethod === "delete-account"
-      ? ["delete account", "remove account", "close account"]
-      : ["sign out", "log out", "delete account"]
-    ).map((t) => `buttonText === '${t}'`).join(' || ');
 
     // Custom-backend setups lead with the widget (they control the frontend);
     // the webhook becomes the optional second step
     const isCustomBackend = answers.billingPlatform === 'none';
+
+    // Button families that map to each event — covers common label variants
+    // so minor wording differences ("Log Out" vs "Sign Out") still track
+    const FAMILY_MATCHERS: Record<'signout' | 'delete' | 'cancel', string[]> = {
+      signout: ['sign out', 'log out', 'logout', 'signout', 'end session'],
+      delete: ['delete account', 'delete my account', 'remove account', 'close account', 'deactivate account', 'erase my data'],
+      cancel: ['cancel subscription', 'cancel plan', 'cancel account', 'end subscription', 'stop subscription', 'unsubscribe', 'cancel membership'],
+    };
+
+    const eventTypeForName = (name: string) => {
+      const t = name.toLowerCase();
+      if (t.includes('cancel') || t.includes('unsubscribe') || t.includes('subscription') || t.includes('membership')) return 'CancelSubscription';
+      if (t.includes('delete') || t.includes('remove') || t.includes('close') || t.includes('deactivate') || t.includes('erase')) return 'DeleteAccount';
+      return 'SignOut';
+    };
+
+    const escJs = (s: string) => s.toLowerCase().replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+    // Every button name the user selected (buttonNames), falling back to the
+    // legacy single buttonName
+    const selectedButtonNames = (answers.buttonNames?.length ? answers.buttonNames : (answers.buttonName ? [answers.buttonName] : []))
+      .map((n) => n.trim())
+      .filter(Boolean)
+      .filter((n, i, arr) => arr.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i);
+
+    // Build a buttonText -> eventType map: the exit method's button family maps
+    // to its event, plus every name the user picked (custom names get their
+    // event inferred from the text). "All" maps each family to its own event.
+    const eventSeed: Record<string, string> = {};
+    const addSeed = (text: string, event: string) => {
+      const key = escJs(text);
+      if (!(key in eventSeed)) eventSeed[key] = event;
+    };
+    if (answers.exitMethod === 'all') {
+      FAMILY_MATCHERS.signout.forEach((t) => addSeed(t, 'SignOut'));
+      FAMILY_MATCHERS.delete.forEach((t) => addSeed(t, 'DeleteAccount'));
+      FAMILY_MATCHERS.cancel.forEach((t) => addSeed(t, 'CancelSubscription'));
+    } else {
+      const family = answers.exitMethod === 'cancel-subscription' ? FAMILY_MATCHERS.cancel
+        : answers.exitMethod === 'delete-account' ? FAMILY_MATCHERS.delete
+        : FAMILY_MATCHERS.signout;
+      family.forEach((t) => addSeed(t, widgetEventType));
+    }
+    selectedButtonNames.forEach((n) => addSeed(n, eventTypeForName(n)));
+
+    const widgetListenerJs = `document.addEventListener('click', function(e) {
+    if (!window.leaveesy || !window.leaveesy.track) return;
+    var btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
+    if (!btn) return;
+    var buttonText = (btn.textContent || '').trim().toLowerCase();
+    var eventMap = { ${Object.entries(eventSeed).map(([k, v]) => `'${k}': '${v}'`).join(', ')} };
+    var eventType = eventMap[buttonText];
+    if (eventType) {
+      window.leaveesy.track(eventType, { action: "process_started" });
+    }
+  });`;
+
+    const buttonNamesLabel = selectedButtonNames.length
+      ? selectedButtonNames.slice(0, 3).join('", "') + (selectedButtonNames.length > 3 ? `", +${selectedButtonNames.length - 3} more` : '')
+      : (answers.buttonName || 'Sign Out');
 
     return (
       <div className="space-y-6">
@@ -752,16 +837,8 @@ function SetupWizard() {
 <script>
   // LeaveFix exit tracking — delegated click listener works on static
   // sites and SPAs (React/Vue/Next). track() queues until widget loads.
-  document.addEventListener('click', function(e) {
-    if (!window.leaveesy || !window.leaveesy.track) return;
-    var btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
-    if (!btn) return;
-    var buttonText = (btn.textContent || '').trim().toLowerCase();
-    var customText = '${(answers.buttonName || '').toLowerCase()}';
-    if (${widgetButtonMatchers} || (customText !== '' && buttonText === customText)) {
-      window.leaveesy.track("${widgetEventType}", { action: "process_started" });
-    }
-  });
+  // Tracks every button text selected in the setup wizard.
+  ${widgetListenerJs}
 </script>`}
               </div>
               <Button
@@ -774,16 +851,8 @@ function SetupWizard() {
 <script>
   // LeaveFix exit tracking — delegated click listener works on static
   // sites and SPAs (React/Vue/Next). track() queues until widget loads.
-  document.addEventListener('click', function(e) {
-    if (!window.leaveesy || !window.leaveesy.track) return;
-    var btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
-    if (!btn) return;
-    var buttonText = (btn.textContent || '').trim().toLowerCase();
-    var customText = '${(answers.buttonName || '').toLowerCase()}';
-    if (${widgetButtonMatchers} || (customText !== '' && buttonText === customText)) {
-      window.leaveesy.track("${widgetEventType}", { action: "process_started" });
-    }
-  });
+  // Tracks every button text selected in the setup wizard.
+  ${widgetListenerJs}
 </script>`)}
               >
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -797,7 +866,7 @@ function SetupWizard() {
               <ol className="text-sm text-blue-800 space-y-2 list-decimal list-inside">
                 <li>Copy the snippet above and paste it into your website's &lt;head&gt; section</li>
                 <li>Save and publish your website changes</li>
-                <li>Go to your website and click the button: <strong>"{answers.buttonName || "Sign Out"}"</strong></li>
+                <li>Go to your website and click the button: <strong>"{buttonNamesLabel}"</strong></li>
                 <li>Come back here and click <strong>"Check Status"</strong> to verify</li>
               </ol>
             </div>
@@ -885,6 +954,7 @@ function SetupWizard() {
                         productType: answers.productType,
                         exitMethod: answers.exitMethod,
                         buttonName: answers.buttonName,
+                        buttonNames: selectedButtonNames,
                         eventTypes: getEventTypes(),
                       },
                       connected_at: new Date().toISOString(),
@@ -1100,16 +1170,8 @@ function SetupWizard() {
 <script>
   // LeaveFix exit tracking — delegated click listener works on static
   // sites and SPAs (React/Vue/Next). track() queues until widget loads.
-  document.addEventListener('click', function(e) {
-    if (!window.leaveesy || !window.leaveesy.track) return;
-    var btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
-    if (!btn) return;
-    var buttonText = (btn.textContent || '').trim().toLowerCase();
-    var customText = '${(answers.buttonName || '').toLowerCase()}';
-    if (${widgetButtonMatchers} || (customText !== '' && buttonText === customText)) {
-      window.leaveesy.track("${widgetEventType}", { action: "process_started" });
-    }
-  });
+  // Tracks every button text selected in the setup wizard.
+  ${widgetListenerJs}
 </script>`}
                 </div>
                 <Button
@@ -1122,16 +1184,8 @@ function SetupWizard() {
 <script>
   // LeaveFix exit tracking — delegated click listener works on static
   // sites and SPAs (React/Vue/Next). track() queues until widget loads.
-  document.addEventListener('click', function(e) {
-    if (!window.leaveesy || !window.leaveesy.track) return;
-    var btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
-    if (!btn) return;
-    var buttonText = (btn.textContent || '').trim().toLowerCase();
-    var customText = '${(answers.buttonName || '').toLowerCase()}';
-    if (${widgetButtonMatchers} || (customText !== '' && buttonText === customText)) {
-      window.leaveesy.track("${widgetEventType}", { action: "process_started" });
-    }
-  });
+  // Tracks every button text selected in the setup wizard.
+  ${widgetListenerJs}
 </script>`)}
                 >
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -1155,7 +1209,7 @@ function SetupWizard() {
                   </>
                 )}
                 <li>Save and publish your website changes</li>
-                <li>Go to your website and click the button: <strong>"{answers.buttonName || "Sign Out"}"</strong></li>
+                <li>Go to your website and click the button: <strong>"{buttonNamesLabel}"</strong></li>
                 <li>Come back here and click <strong>"Check Status"</strong> to verify {answers.billingPlatform === 'none' ? "your integration" : "both integrations"}</li>
               </ol>
             </div>
@@ -1265,6 +1319,7 @@ function SetupWizard() {
                               productType: answers.productType,
                               exitMethod: answers.exitMethod,
                               buttonName: answers.buttonName,
+                        buttonNames: selectedButtonNames,
                               eventTypes: getEventTypes(),
                             },
                         connected_at: new Date().toISOString(),
