@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +19,15 @@ export const Route = createFileRoute("/_authenticated/workspace")({
   }),
   component: Workspace,
 });
+
+function readableOnColor(hex: string): string {
+  const m = hex.replace("#", "");
+  const r = parseInt(m.substring(0, 2), 16) / 255;
+  const g = parseInt(m.substring(2, 4), 16) / 255;
+  const b = parseInt(m.substring(4, 6), 16) / 255;
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+  return lum > 0.6 ? "#111827" : "#ffffff";
+}
 
 function Workspace() {
   const { company } = useAuth();
@@ -53,17 +62,48 @@ function Workspace() {
   const [showNameField, setShowNameField] = useState(true);
   const [showEmailField, setShowEmailField] = useState(true);
 
+  // Interview Page Customization State
+  const [interviewAccent, setInterviewAccent] = useState("#2563eb");
+  const [interviewBgStyle, setInterviewBgStyle] = useState("light");
+  const [interviewBubbleColor, setInterviewBubbleColor] = useState("#1f2937");
+  const [previewTab, setPreviewTab] = useState<"preform" | "interview">("preform");
+
+  // Derived interview preview styles (mirror interview.$sessionId.tsx)
+  const ivIsDark = interviewBgStyle === "dark";
+  const ivBubbleText = readableOnColor(interviewBubbleColor);
+  const ivPageBg = ivIsDark ? "#171717" : "#ffffff";
+  const ivPageStyle: CSSProperties =
+    interviewBgStyle === "tint"
+      ? {
+          background: `linear-gradient(160deg, ${interviewAccent}26 0%, #ffffff 55%, ${interviewAccent}1f 100%)`,
+        }
+      : { backgroundColor: ivPageBg };
+  const ivText = ivIsDark ? "#f5f5f5" : "#171717";
+  const ivMuted = ivIsDark ? "#a3a3a3" : "#737373";
+  const ivCardBg = ivIsDark ? "#262626" : "#ffffff";
+  const ivBorder = ivIsDark ? "#404040" : "#e5e5e5";
+
   console.log("Background style state:", backgroundStyle);
 
   // Load existing company pre-form settings
   useEffect(() => {
     if (company?.id) {
       const loadCompanySettings = async () => {
-        const { data } = await supabase
+        let { data, error } = await supabase
           .from("companies")
-          .select("pre_form_style, pre_form_title, pre_form_description, brand_color, company_logo, company_name, background_style, button_color, button_text_color, text_color, solid_background_color, require_name, require_email, show_name_field, show_email_field")
+          .select("pre_form_style, pre_form_title, pre_form_description, brand_color, company_logo, company_name, background_style, button_color, button_text_color, text_color, solid_background_color, require_name, require_email, show_name_field, show_email_field, interview_accent_color, interview_bg_style, interview_bubble_color")
           .eq("id", company.id)
           .single();
+
+        // Fallback if interview customization migration hasn't been applied yet
+        if (error) {
+          const fallback = await supabase
+            .from("companies")
+            .select("pre_form_style, pre_form_title, pre_form_description, brand_color, company_logo, company_name, background_style, button_color, button_text_color, text_color, solid_background_color, require_name, require_email, show_name_field, show_email_field")
+            .eq("id", company.id)
+            .single();
+          data = fallback.data;
+        }
 
         if (data) {
           if (data.pre_form_style) setPreFormStyle(data.pre_form_style);
@@ -81,13 +121,14 @@ function Workspace() {
           if (data.require_email !== undefined) setRequireEmail(data.require_email);
           if (data.show_name_field !== undefined) setShowNameField(data.show_name_field);
           if (data.show_email_field !== undefined) setShowEmailField(data.show_email_field);
+          if (data.interview_accent_color) setInterviewAccent(data.interview_accent_color);
+          if (data.interview_bg_style) setInterviewBgStyle(data.interview_bg_style);
+          if (data.interview_bubble_color) setInterviewBubbleColor(data.interview_bubble_color);
         }
       };
       loadCompanySettings();
     }
   }, [company?.id]);
-
-  // Interview Page Design State
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -137,21 +178,40 @@ function Workspace() {
       }
 
       console.log("Updating company record...");
-      const { error } = await (supabase as any)
+      const baseUpdate = {
+        brand_color: brandColor,
+        company_logo: logoUrl,
+        company_name: companyName,
+        pre_form_style: preFormStyle,
+        pre_form_title: preFormTitle,
+        pre_form_description: preFormDescription,
+        background_style: backgroundStyle,
+        button_color: buttonColor,
+        button_text_color: buttonTextColor,
+        text_color: textColor,
+      };
+      const interviewUpdate = {
+        interview_accent_color: interviewAccent,
+        interview_bg_style: interviewBgStyle,
+        interview_bubble_color: interviewBubbleColor,
+      };
+
+      let { error } = await (supabase as any)
         .from("companies")
-        .update({
-          brand_color: brandColor,
-          company_logo: logoUrl,
-          company_name: companyName,
-          pre_form_style: preFormStyle,
-          pre_form_title: preFormTitle,
-          pre_form_description: preFormDescription,
-          background_style: backgroundStyle,
-          button_color: buttonColor,
-          button_text_color: buttonTextColor,
-          text_color: textColor,
-        })
+        .update({ ...baseUpdate, ...interviewUpdate })
         .eq("id", company.id);
+
+      // Retry without interview columns if migration hasn't been applied yet
+      if (error) {
+        const retry = await (supabase as any)
+          .from("companies")
+          .update(baseUpdate)
+          .eq("id", company.id);
+        error = retry.error;
+        if (!error) {
+          toast.warning("Saved, but interview page settings need the database migration to be applied.");
+        }
+      }
 
       if (error) {
         console.error("Database update error:", error);
@@ -442,11 +502,235 @@ function Workspace() {
                 </div>
               </div>
             </div>
+
+            {/* Interview Page Section */}
+            <div className="border-t border-gray-200 pt-8">
+              <h2 className="text-lg font-semibold text-gray-900 mb-1 flex items-center gap-2">
+                <div className="w-1 h-5 bg-emerald-500 rounded-full" />
+                Interview Page
+              </h2>
+              <p className="text-sm text-gray-500 mb-4">Customize the exit interview conversation page your customers see.</p>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Accent Color (send button & avatar)</label>
+                  <div className="flex gap-2">
+                    <div
+                      className="w-10 h-10 rounded-lg border-2 border-gray-300 cursor-pointer overflow-hidden shrink-0"
+                      style={{ backgroundColor: interviewAccent }}
+                      onClick={() => document.getElementById("interview-accent-picker")?.click()}
+                    />
+                    <input
+                      type="color"
+                      id="interview-accent-picker"
+                      value={interviewAccent}
+                      onChange={(e) => setInterviewAccent(e.target.value)}
+                      className="absolute opacity-0 w-0 h-0"
+                    />
+                    <Input
+                      value={interviewAccent}
+                      onChange={(e) => setInterviewAccent(e.target.value)}
+                      placeholder="#2563eb"
+                      className="flex-1 h-9 text-sm font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Page Background</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: "light", label: "Light", desc: "Clean white" },
+                      { id: "dark", label: "Dark", desc: "Easy on eyes" },
+                      { id: "tint", label: "Brand Tint", desc: "Your accent" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setInterviewBgStyle(opt.id)}
+                        className={`p-3 rounded-lg border-2 text-left transition-all ${
+                          interviewBgStyle === opt.id
+                            ? "border-blue-500 bg-blue-50"
+                            : "border-gray-200 hover:border-gray-300"
+                        }`}
+                      >
+                        <div className="text-sm font-medium text-gray-900">{opt.label}</div>
+                        <div className="text-xs text-gray-500">{opt.desc}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Your Message Bubble Color</label>
+                  <div className="flex gap-2">
+                    <div
+                      className="w-10 h-10 rounded-lg border-2 border-gray-300 cursor-pointer overflow-hidden shrink-0"
+                      style={{ backgroundColor: interviewBubbleColor }}
+                      onClick={() => document.getElementById("interview-bubble-picker")?.click()}
+                    />
+                    <input
+                      type="color"
+                      id="interview-bubble-picker"
+                      value={interviewBubbleColor}
+                      onChange={(e) => setInterviewBubbleColor(e.target.value)}
+                      className="absolute opacity-0 w-0 h-0"
+                    />
+                    <Input
+                      value={interviewBubbleColor}
+                      onChange={(e) => setInterviewBubbleColor(e.target.value)}
+                      placeholder="#1f2937"
+                      className="flex-1 h-9 text-sm font-mono"
+                    />
+                  </div>
+                  <p className="text-xs text-gray-400 mt-1">Text color on your bubble adjusts automatically.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Right - Live Preview */}
-        <div className="w-1/2 bg-gray-900 flex items-center justify-center p-8">
+        <div className="w-1/2 bg-gray-900 flex flex-col items-center justify-center p-8">
+          {/* Preview Tabs */}
+          <div className="flex gap-2 mb-6">
+            <button
+              type="button"
+              onClick={() => setPreviewTab("preform")}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                previewTab === "preform"
+                  ? "bg-white text-gray-900"
+                  : "bg-gray-800 text-gray-400 hover:text-gray-200"
+              }`}
+            >
+              Pre-Form
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewTab("interview")}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                previewTab === "interview"
+                  ? "bg-white text-gray-900"
+                  : "bg-gray-800 text-gray-400 hover:text-gray-200"
+              }`}
+            >
+              Interview
+            </button>
+          </div>
+
+          {previewTab === "interview" ? (
+          <div
+            className="w-full max-w-md rounded-2xl overflow-hidden border shadow-2xl flex flex-col"
+            style={{ ...ivPageStyle, borderColor: ivBorder }}
+          >
+            {/* Chat header */}
+            <div
+              className="flex items-center gap-3 px-4 py-3 border-b"
+              style={{ borderColor: ivBorder, backgroundColor: ivCardBg }}
+            >
+              {(logoPreview || logo) ? (
+                <img src={logoPreview || logo} alt="Logo" className="h-7 w-7 object-contain rounded" />
+              ) : (
+                <div
+                  className="h-7 w-7 rounded-full flex items-center justify-center text-white text-xs font-bold"
+                  style={{ backgroundColor: interviewAccent }}
+                >
+                  {(companyName || "C").charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="text-sm font-semibold truncate" style={{ color: ivText }}>
+                  {companyName || "Your Company"}
+                </div>
+                <div className="text-[10px]" style={{ color: ivMuted }}>
+                  Confidential conversation
+                </div>
+              </div>
+              <div
+                className="ml-auto flex items-center gap-1.5 text-[10px] font-medium"
+                style={{ color: ivMuted }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: interviewAccent }} />
+                Exit interview
+              </div>
+            </div>
+
+            {/* Messages */}
+            <div className="flex-1 p-4 space-y-4 min-h-[230px]">
+              {/* Assistant message */}
+              <div className="flex gap-2.5">
+                <div
+                  className="h-7 w-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0 mt-0.5"
+                  style={{ backgroundColor: interviewAccent }}
+                >
+                  {(companyName || "C").charAt(0).toUpperCase()}
+                </div>
+                <div className="rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[85%]" style={{ backgroundColor: ivCardBg, border: `1px solid ${ivBorder}` }}>
+                  <div className="text-[10px] font-semibold mb-0.5" style={{ color: interviewAccent }}>
+                    {companyName || "Assistant"}
+                  </div>
+                  <p className="text-xs leading-relaxed" style={{ color: ivText }}>
+                    We're sorry to see you go. What made you decide to leave?
+                  </p>
+                </div>
+              </div>
+
+              {/* User message */}
+              <div className="flex justify-end">
+                <div
+                  className="rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[85%]"
+                  style={{ backgroundColor: interviewBubbleColor, color: ivBubbleText }}
+                >
+                  <p className="text-xs leading-relaxed">
+                    The pricing was too high for what we needed.
+                  </p>
+                </div>
+              </div>
+
+              {/* Typing indicator */}
+              <div className="flex gap-2.5">
+                <div
+                  className="h-7 w-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0"
+                  style={{ backgroundColor: interviewAccent }}
+                >
+                  {(companyName || "C").charAt(0).toUpperCase()}
+                </div>
+                <div
+                  className="rounded-2xl rounded-tl-sm px-4 py-3 flex gap-1"
+                  style={{ backgroundColor: ivCardBg, border: `1px solid ${ivBorder}` }}
+                >
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className="h-1.5 w-1.5 rounded-full animate-bounce"
+                      style={{ backgroundColor: ivMuted, animationDelay: `${i * 0.15}s` }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Input bar */}
+            <div className="p-3 border-t" style={{ borderColor: ivBorder, backgroundColor: ivCardBg }}>
+              <div
+                className="flex items-center gap-2 rounded-full border px-4 py-2"
+                style={{ borderColor: ivBorder, backgroundColor: ivPageBg }}
+              >
+                <span className="flex-1 text-xs" style={{ color: ivMuted }}>
+                  Type your response...
+                </span>
+                <div
+                  className="h-7 w-7 rounded-full flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: interviewAccent }}
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m22 2-7 20-4-9-9-4Z" />
+                    <path d="M22 2 11 13" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          ) : (
           <div
             className="w-full max-w-md rounded-2xl overflow-hidden relative border border-gray-700 shadow-2xl"
             style={{ backgroundColor: solidBackgroundColor || (backgroundStyle === "none" ? "transparent" : "white") }}
@@ -594,6 +878,7 @@ function Workspace() {
               </div>
             </div>
           </div>
+          )}
         </div>
       </div>
     </div>

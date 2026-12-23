@@ -62,11 +62,24 @@ export const getCompanyBrandingBySessionId = createServerFn({ method: "GET" })
 
     if (!session?.company_id) return null;
 
-    const { data: company } = await supabaseAdmin
+    const baseCols = "company_name, company_logo, brand_color";
+    const customCols = `${baseCols}, interview_accent_color, interview_bg_style, interview_bubble_color`;
+
+    let { data: company, error } = await supabaseAdmin
       .from("companies")
-      .select("company_name, company_logo, brand_color")
+      .select(customCols)
       .eq("id", session.company_id)
       .single();
+
+    // Fallback if interview customization migration hasn't been applied yet
+    if (error) {
+      const fallback = await supabaseAdmin
+        .from("companies")
+        .select(baseCols)
+        .eq("id", session.company_id)
+        .single();
+      company = fallback.data;
+    }
 
     return company;
   });
